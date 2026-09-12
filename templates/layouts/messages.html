@@ -1,0 +1,21 @@
+{% if messages %}
+<div class="messages-container" style="margin-bottom: 1.25rem;">
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible" style="display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+            {% if message.tags == 'success' %}
+            <i class="bi bi-check-circle-fill" style="font-size: 1.1rem;"></i>
+            {% elif message.tags == 'error' or message.tags == 'danger' %}
+            <i class="bi bi-exclamation-octagon-fill" style="font-size: 1.1rem;"></i>
+            {% elif message.tags == 'warning' %}
+            <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.1rem;"></i>
+            {% else %}
+            <i class="bi bi-info-circle-fill" style="font-size: 1.1rem;"></i>
+            {% endif %}
+            <span>{{ message }}</span>
+        </div>
+        <button type="button" class="btn-close" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: inherit; opacity: 0.7;" onclick="this.closest('.alert').remove();">&times;</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

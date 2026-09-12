@@ -1,0 +1,107 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Hospital Configuration Settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Hospital Profile & System Settings</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Settings</span>
+        </div>
+    </div>
+</div>
+
+<div class="form-row">
+    <!-- Main Hospital Profile -->
+    <div class="form-col" style="flex: 1.5;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-hospital-fill text-primary"></i> Main Hospital Information</div>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label class="form-label">Hospital Legal Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ hospital.name|default:'Apex International Medical Center' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Hospital Tagline</label>
+                        <input type="text" name="tagline" class="form-control" value="{{ hospital.tagline|default:'Excellence in Clinical Care' }}">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label class="form-label">Contact Phone</label>
+                                <input type="text" name="phone" class="form-control" value="{{ hospital.phone|default:'+1-800-555-0199' }}" required>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label class="form-label">Official Email</label>
+                                <input type="email" name="email" class="form-control" value="{{ hospital.email|default:'contact@apexmedical.org' }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Physical Address</label>
+                        <textarea name="address" class="form-control" rows="2" required>{{ hospital.address|default:'742 Healthcare Blvd, Suite 100, Medical District' }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Healthcare Facility License Number</label>
+                        <input type="text" name="license_number" class="form-control" value="{{ hospital.license_number|default:'MED-LIC-99281-US' }}">
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2"></i> Save Hospital Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Multi-Hospital Branches -->
+    <div class="form-col" style="flex: 1;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-diagram-3-fill text-indigo"></i> Multi-Hospital Branches</div>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Branch Name</th>
+                            <th>Code</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for branch in all_branches %}
+                        <tr>
+                            <td>
+                                <strong>{{ branch.name }}</strong>
+                                {% if branch.is_main_branch %}<span class="badge badge-primary" style="font-size: 0.65rem; margin-left: 0.35rem;">HQ</span>{% endif %}
+                            </td>
+                            <td><code>{{ branch.code }}</code></td>
+                            <td><span class="badge badge-success">Active</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" style="text-align: center; color: var(--slate-400);">No branches registered</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

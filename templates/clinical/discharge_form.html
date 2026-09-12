@@ -1,0 +1,61 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Discharge Patient - {{ admission.admission_number }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Patient Discharge Summary</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'clinical:admission_list' %}">Admissions</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Discharge {{ admission.patient.full_name }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 850px; margin: 0 auto;">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-door-open-fill text-danger"></i> Complete Inpatient Stay & Issue Discharge</div>
+    </div>
+    <div class="card-body">
+        <div style="background: var(--slate-50); padding: 1rem 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; border: 1px solid var(--border-light); font-size: 0.88rem;">
+            <strong>Patient:</strong> {{ admission.patient.full_name }} (MRN: <code>{{ admission.patient.mrn }}</code>) | 
+            <strong>Bed:</strong> {{ admission.bed.bed_number }} | 
+            <strong>Admitted:</strong> {{ admission.admission_date|date:"M d, Y H:i" }} | 
+            <strong>Attending:</strong> {{ admission.doctor.full_name }}
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label">Final Confirmed Diagnosis *</label>
+                {{ form.final_diagnosis }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Comprehensive Discharge Summary & Hospital Course *</label>
+                {{ form.discharge_summary }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Condition at Discharge *</label>
+                {{ form.discharge_condition }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Post-Discharge Instructions, Medications & Follow-up</label>
+                {{ form.discharge_instructions }}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <a href="{% url 'clinical:admission_list' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                <button type="submit" class="btn btn-danger btn-lg"><i class="bi bi-check2-all"></i> Finalize Discharge & Release Bed</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

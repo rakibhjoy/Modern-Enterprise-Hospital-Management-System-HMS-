@@ -1,0 +1,503 @@
+{% extends 'layouts/base.html' %}
+{% load humanize %}
+
+{% block title %}{{ patient.full_name }} ({{ patient.mrn }}) - Medical Record{% endblock %}
+
+{% block content %}
+<!-- Master Patient Header Card -->
+<div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(to right, #ffffff, var(--slate-50));">
+    <div class="card-body" style="padding: 1.75rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.25rem;">
+            <!-- Patient Demographics Info -->
+            <div style="display: flex; gap: 1.25rem; align-items: center;">
+                {% if patient.photo %}
+                <img src="{{ patient.photo.url }}" alt="{{ patient.full_name }}" style="width: 84px; height: 84px; border-radius: var(--radius-full); object-fit: cover; border: 3px solid var(--primary-500); box-shadow: var(--shadow-sm);">
+                {% else %}
+                <div style="width: 84px; height: 84px; border-radius: var(--radius-full); background: linear-gradient(135deg, var(--primary-500), var(--indigo-600)); color: #ffffff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 2rem; box-shadow: var(--shadow-sm);">
+                    {{ patient.first_name|first }}{{ patient.last_name|first }}
+                </div>
+                {% endif %}
+
+                <div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.35rem;">
+                        <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--slate-900); letter-spacing: -0.03em; margin: 0;">
+                            {{ patient.full_name }}
+                        </h1>
+                        <span class="badge badge-primary" style="font-size: 0.85rem; font-family: var(--font-mono);">
+                            {{ patient.mrn }}
+                        </span>
+                        <span class="badge badge-indigo">
+                            {{ patient.get_blood_group_display }}
+                        </span>
+                    </div>
+
+                    <div style="display: flex; gap: 1.25rem; font-size: 0.88rem; color: var(--slate-600); flex-wrap: wrap;">
+                        <span><i class="bi bi-person"></i> {{ patient.get_gender_display }}, {{ patient.age }} years old (DOB: {{ patient.date_of_birth|date:"M d, Y" }})</span>
+                        <span><i class="bi bi-telephone"></i> {{ patient.phone }}</span>
+                        {% if patient.city %}<span><i class="bi bi-geo-alt"></i> {{ patient.city }}</span>{% endif %}
+                        {% if patient.insurance_provider %}<span><i class="bi bi-shield-check"></i> {{ patient.insurance_provider }}</span>{% endif %}
+                    </div>
+
+                    {% if patient.known_allergies %}
+                    <div style="margin-top: 0.65rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span class="badge badge-danger" style="font-size: 0.76rem;">
+                            <i class="bi bi-exclamation-triangle-fill"></i> ALLERGIES: {{ patient.known_allergies }}
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;" class="no-print">
+                <a href="{% url 'patients:patient_edit' patient.mrn %}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-pencil-square"></i> Edit Info
+                </a>
+                <a href="{% url 'appointments:appointment_create' %}?patient_id={{ patient.id }}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-calendar-plus"></i> Book Visit
+                </a>
+                <a href="{% url 'clinical:opd_create' %}?patient_id={{ patient.id }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-clipboard2-pulse"></i> New Consultation
+                </a>
+                <a href="{% url 'prescriptions:prescription_create' %}?patient_id={{ patient.id }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-capsule"></i> Prescribe
+                </a>
+                <a href="{% url 'patients:patient_print' patient.mrn %}" target="_blank" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-printer"></i> Print Summary
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tab Navigation Header -->
+<div class="tab-wrapper">
+    <div class="nav-tabs">
+        <button type="button" class="tab-btn active" data-tab="tab-overview">
+            <i class="bi bi-person-lines-fill"></i> Overview & Clinical History
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-timeline">
+            <i class="bi bi-clock-history"></i> Medical Timeline
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-vitals">
+            <i class="bi bi-heart-pulse"></i> Vital Signs ({{ patient.vital_signs_records.count }})
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-consultations">
+            <i class="bi bi-clipboard2-pulse"></i> OPD Consultations ({{ patient.opd_consultations.count }})
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-admissions">
+            <i class="bi bi-hospital"></i> Inpatient Admissions ({{ patient.inpatient_admissions.count }})
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-prescriptions">
+            <i class="bi bi-capsule"></i> Prescriptions ({{ patient.prescriptions.count }})
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-labs">
+            <i class="bi bi-eyedropper"></i> Lab & Diagnostics ({{ patient.lab_orders.count }})
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-billing">
+            <i class="bi bi-receipt"></i> Billing & Invoices ({{ patient.invoices.count }})
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-docs">
+            <i class="bi bi-file-earmark-arrow-up"></i> Documents ({{ patient.documents.count }})
+        </button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW & DEMOGRAPHICS -->
+    <div class="tab-pane active" id="tab-overview">
+        <div class="form-row">
+            <div class="form-col">
+                <div class="card">
+                    <div class="card-header"><div class="card-title"><i class="bi bi-person-vcard text-primary"></i> Personal Demographics</div></div>
+                    <div class="card-body">
+                        <table class="custom-table" style="border: none;">
+                            <tr><th style="width: 140px; background: none;">Full Name:</th><td>{{ patient.full_name }}</td></tr>
+                            <tr><th style="background: none;">MRN:</th><td><code>{{ patient.mrn }}</code></td></tr>
+                            <tr><th style="background: none;">Date of Birth:</th><td>{{ patient.date_of_birth|date:"M d, Y" }} ({{ patient.age }} years)</td></tr>
+                            <tr><th style="background: none;">Gender / Marital:</th><td>{{ patient.get_gender_display }} / {{ patient.get_marital_status_display }}</td></tr>
+                            <tr><th style="background: none;">National ID:</th><td>{{ patient.national_id|default:'N/A' }}</td></tr>
+                            <tr><th style="background: none;">Phone Number:</th><td>{{ patient.phone }}</td></tr>
+                            <tr><th style="background: none;">Email Address:</th><td>{{ patient.email|default:'N/A' }}</td></tr>
+                            <tr><th style="background: none;">Address:</th><td>{{ patient.address|default:'N/A' }} ({{ patient.city }})</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-col">
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <div class="card-header"><div class="card-title"><i class="bi bi-shield-plus text-danger"></i> Emergency & Insurance</div></div>
+                    <div class="card-body">
+                        <table class="custom-table" style="border: none;">
+                            <tr><th style="width: 140px; background: none;">Emergency Contact:</th><td><strong>{{ patient.emergency_contact_name|default:'N/A' }}</strong> ({{ patient.emergency_contact_relation|default:'Contact' }})</td></tr>
+                            <tr><th style="background: none;">Emergency Phone:</th><td>{{ patient.emergency_contact_phone|default:'N/A' }}</td></tr>
+                            <tr><th style="background: none;">Insurance Carrier:</th><td>{{ patient.insurance_provider|default:'Self Pay / None' }}</td></tr>
+                            <tr><th style="background: none;">Policy / Member ID:</th><td><code>{{ patient.insurance_policy_number|default:'N/A' }}</code></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><div class="card-title"><i class="bi bi-clipboard2-pulse text-warning"></i> Clinical Background</div></div>
+                    <div class="card-body">
+                        <div style="margin-bottom: 0.75rem;"><strong style="color: var(--danger);">Known Allergies:</strong> {{ patient.known_allergies|default:'No known allergies reported' }}</div>
+                        <div style="margin-bottom: 0.75rem;"><strong style="color: var(--slate-700);">Chronic Conditions:</strong> {{ patient.chronic_conditions|default:'None reported' }}</div>
+                        <div style="margin-bottom: 0.75rem;"><strong style="color: var(--slate-700);">Surgical History:</strong> {{ patient.surgical_history|default:'None recorded' }}</div>
+                        <div><strong style="color: var(--slate-700);">Family Medical History:</strong> {{ patient.family_medical_history|default:'None recorded' }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: MEDICAL TIMELINE -->
+    <div class="tab-pane" id="tab-timeline">
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="bi bi-clock-history text-primary"></i> Patient Medical Journey</div></div>
+            <div class="card-body">
+                <div class="timeline">
+                    {% for evt in patient.timeline_events.all %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-time">{{ evt.event_date|date:"F d, Y - H:i" }}</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">{{ evt.title }}</div>
+                            <div class="timeline-desc">{{ evt.description }}</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div style="text-align: center; color: var(--slate-400); padding: 3rem;">No timeline events recorded.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: VITAL SIGNS -->
+    <div class="tab-pane" id="tab-vitals">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-heart-pulse-fill text-danger"></i> Vital Signs Records</div>
+                <a href="{% url 'clinical:vital_signs_create' %}?patient_id={{ patient.id }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-lg"></i> Record Vitals
+                </a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Recorded Time</th>
+                                <th>Blood Pressure</th>
+                                <th>Heart Rate</th>
+                                <th>Temperature</th>
+                                <th>SpO2</th>
+                                <th>RR</th>
+                                <th>Height/Weight</th>
+                                <th>BMI</th>
+                                <th>Recorded By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in patient.vital_signs_records.all %}
+                            <tr>
+                                <td>{{ v.recorded_at|date:"M d, Y H:i" }}</td>
+                                <td><span class="badge {% if v.bp_status == 'HIGH' %}badge-danger{% elif v.bp_status == 'LOW' %}badge-warning{% else %}badge-success{% endif %}">{{ v.bp_display }}</span></td>
+                                <td>{{ v.heart_rate|default:'-' }} bpm</td>
+                                <td>{{ v.temperature|default:'-' }} °C</td>
+                                <td>{{ v.oxygen_saturation|default:'-' }}%</td>
+                                <td>{{ v.respiratory_rate|default:'-' }} bpm</td>
+                                <td>{{ v.height_cm|default:'-' }}cm / {{ v.weight_kg|default:'-' }}kg</td>
+                                <td><strong>{{ v.bmi|default:'-' }}</strong></td>
+                                <td>{{ v.recorded_by.get_full_name|default:'Staff' }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="9" style="text-align: center; color: var(--slate-400); padding: 2rem;">No vital signs recorded yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: OPD CONSULTATIONS -->
+    <div class="tab-pane" id="tab-consultations">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-clipboard2-pulse-fill text-primary"></i> Outpatient Consultations</div>
+                <a href="{% url 'clinical:opd_create' %}?patient_id={{ patient.id }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-lg"></i> New Consultation Note
+                </a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Consultation #</th>
+                            <th>Date</th>
+                            <th>Doctor</th>
+                            <th>Chief Complaint</th>
+                            <th>Primary Diagnosis</th>
+                            <th>ICD-10</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for opd in patient.opd_consultations.all %}
+                        <tr>
+                            <td><strong style="color: var(--primary-700);">{{ opd.consultation_number }}</strong></td>
+                            <td>{{ opd.consultation_date|date:"M d, Y H:i" }}</td>
+                            <td>{{ opd.doctor.full_name }}</td>
+                            <td>{{ opd.chief_complaint|truncatechars:40 }}</td>
+                            <td><strong>{{ opd.diagnosis_primary }}</strong></td>
+                            <td><code>{{ opd.icd10_code|default:'-' }}</code></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" style="text-align: center; color: var(--slate-400); padding: 2rem;">No OPD consultations recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: INPATIENT ADMISSIONS -->
+    <div class="tab-pane" id="tab-admissions">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-hospital text-danger"></i> Inpatient Admissions (IPD)</div>
+                <a href="{% url 'clinical:admission_create' %}?patient_id={{ patient.id }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-lg"></i> Admit Patient
+                </a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Admission #</th>
+                            <th>Bed & Ward</th>
+                            <th>Attending Doctor</th>
+                            <th>Admission Date</th>
+                            <th>Discharge Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for adm in patient.inpatient_admissions.all %}
+                        <tr>
+                            <td><strong>{{ adm.admission_number }}</strong></td>
+                            <td><strong>{{ adm.bed.bed_number }}</strong> ({{ adm.bed.ward.name }})</td>
+                            <td>{{ adm.doctor.full_name }}</td>
+                            <td>{{ adm.admission_date|date:"M d, Y H:i" }}</td>
+                            <td>{{ adm.discharge_date|date:"M d, Y H:i"|default:'Currently Admitted' }}</td>
+                            <td><span class="badge {{ adm.badge_class }}">{{ adm.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" style="text-align: center; color: var(--slate-400); padding: 2rem;">No inpatient admissions recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 6: PRESCRIPTIONS -->
+    <div class="tab-pane" id="tab-prescriptions">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-capsule text-indigo"></i> Clinical Prescriptions (Rx)</div>
+                <a href="{% url 'prescriptions:prescription_create' %}?patient_id={{ patient.id }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-lg"></i> Create Prescription
+                </a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Rx Number</th>
+                            <th>Date</th>
+                            <th>Prescribing Doctor</th>
+                            <th>Diagnosis</th>
+                            <th>Medications Count</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rx in patient.prescriptions.all %}
+                        <tr>
+                            <td><strong style="color: var(--primary-700);">{{ rx.prescription_number }}</strong></td>
+                            <td>{{ rx.prescription_date|date:"M d, Y" }}</td>
+                            <td>{{ rx.doctor.full_name }}</td>
+                            <td>{{ rx.diagnosis|default:'General Prescription' }}</td>
+                            <td><span class="badge badge-indigo">{{ rx.items.count }} items</span></td>
+                            <td style="text-align: right;">
+                                <a href="{% url 'prescriptions:prescription_detail' rx.prescription_number %}" class="btn btn-sm btn-secondary">
+                                    <i class="bi bi-printer"></i> View / Print
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" style="text-align: center; color: var(--slate-400); padding: 2rem;">No prescriptions issued.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 7: LAB & DIAGNOSTICS -->
+    <div class="tab-pane" id="tab-labs">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-eyedropper text-primary"></i> Diagnostic Laboratory Orders</div>
+                <a href="{% url 'laboratory:lab_order_create' %}?patient_id={{ patient.id }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-lg"></i> Order Lab Test
+                </a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Order Date</th>
+                            <th>Ordering Doctor</th>
+                            <th>Status</th>
+                            <th>Total Cost</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in patient.lab_orders.all %}
+                        <tr>
+                            <td><strong>{{ order.order_number }}</strong></td>
+                            <td>{{ order.order_date|date:"M d, Y" }}</td>
+                            <td>{{ order.doctor.full_name }}</td>
+                            <td><span class="badge {{ order.badge_class }}">{{ order.get_status_display }}</span></td>
+                            <td>${{ order.total_cost }}</td>
+                            <td style="text-align: right;">
+                                <a href="{% url 'laboratory:lab_order_detail' order.order_number %}" class="btn btn-sm btn-secondary">
+                                    <i class="bi bi-file-text"></i> View Report
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" style="text-align: center; color: var(--slate-400); padding: 2rem;">No laboratory orders recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 8: BILLING & INVOICES -->
+    <div class="tab-pane" id="tab-billing">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-receipt text-warning"></i> Invoices & Financial Account</div>
+                <a href="{% url 'billing:invoice_create' %}?patient_id={{ patient.id }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-lg"></i> Create Invoice
+                </a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Date</th>
+                            <th>Total Amount</th>
+                            <th>Paid</th>
+                            <th>Balance Due</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inv in patient.invoices.all %}
+                        <tr>
+                            <td><strong>{{ inv.invoice_number }}</strong></td>
+                            <td>{{ inv.invoice_date|date:"M d, Y" }}</td>
+                            <td>${{ inv.total_amount|floatformat:2 }}</td>
+                            <td>${{ inv.paid_amount|floatformat:2 }}</td>
+                            <td><strong style="color: var(--danger);">${{ inv.balance_due|floatformat:2 }}</strong></td>
+                            <td><span class="badge {{ inv.badge_class }}">{{ inv.get_status_display }}</span></td>
+                            <td style="text-align: right;">
+                                <a href="{% url 'billing:invoice_detail' inv.invoice_number %}" class="btn btn-sm btn-secondary">
+                                    <i class="bi bi-receipt"></i> Details / Print
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" style="text-align: center; color: var(--slate-400); padding: 2rem;">No invoices generated.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 9: DOCUMENTS -->
+    <div class="tab-pane" id="tab-docs">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-folder2-open text-primary"></i> Attached Clinical Documents</div>
+            </div>
+            <div class="card-body">
+                <!-- Upload form -->
+                <form action="{% url 'patients:patient_document_upload' patient.mrn %}" method="POST" enctype="multipart/form-data" style="margin-bottom: 2rem; background: var(--slate-50); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px dashed var(--border-color);">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label class="form-label">Document Title *</label>
+                                {{ doc_form.title }}
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label class="form-label">Category</label>
+                                {{ doc_form.document_type }}
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label class="form-label">Select File *</label>
+                                {{ doc_form.file }}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end;">
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-cloud-arrow-up"></i> Upload Document</button>
+                    </div>
+                </form>
+
+                <!-- Document List Table -->
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Document Title</th>
+                            <th>Category</th>
+                            <th>Uploaded Date</th>
+                            <th>Uploaded By</th>
+                            <th style="text-align: right;">Download</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in patient.documents.all %}
+                        <tr>
+                            <td><strong>{{ doc.title }}</strong></td>
+                            <td><span class="badge badge-secondary">{{ doc.get_document_type_display }}</span></td>
+                            <td>{{ doc.created_at|date:"M d, Y" }}</td>
+                            <td>{{ doc.uploaded_by.get_full_name|default:'Staff' }}</td>
+                            <td style="text-align: right;">
+                                <a href="{{ doc.file.url }}" target="_blank" class="btn btn-sm btn-secondary"><i class="bi bi-download"></i> Download</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" style="text-align: center; color: var(--slate-400); padding: 1.5rem;">No clinical attachments uploaded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

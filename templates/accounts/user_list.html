@@ -1,0 +1,107 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Staff & User Directory</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>User Accounts</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'accounts:user_create' %}" class="btn btn-primary">
+            <i class="bi bi-person-plus-fill"></i> Add Staff Member
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom: 1.25rem;">
+    <div class="card-body" style="padding: 1rem 1.25rem;">
+        <form method="GET" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 240px;">
+                <input type="text" name="q" class="form-control" placeholder="Search by name, username, or email..." value="{{ search_query }}">
+            </div>
+            <div style="width: 200px;">
+                <select name="role" class="form-select" onchange="this.form.submit();">
+                    <option value="">All Staff & Patient Roles</option>
+                    {% for r_val, r_label in roles %}
+                    <option value="{{ r_val }}" {% if role_filter == r_val %}selected{% endif %}>{{ r_label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary"><i class="bi bi-filter"></i> Filter</button>
+            {% if search_query or role_filter %}
+            <a href="{% url 'accounts:user_list' %}" class="btn btn-secondary" style="padding: 0.6rem 0.8rem;" title="Clear Filters"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Email & Phone</th>
+                        <th>Hospital Branch</th>
+                        <th>Status</th>
+                        <th>Joined Date</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <img src="{{ u.avatar_url }}" alt="{{ u.username }}" style="width: 38px; height: 38px; border-radius: var(--radius-full); object-fit: cover;">
+                                <div>
+                                    <div style="font-weight: 700; color: var(--slate-900);">{{ u.get_full_name|default:u.username }}</div>
+                                    <div style="font-size: 0.75rem; color: var(--slate-500);">@{{ u.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-primary">{{ u.get_role_display }}</span>
+                        </td>
+                        <td>
+                            <div>{{ u.email|default:'-' }}</div>
+                            <div style="font-size: 0.78rem; color: var(--slate-500);">{{ u.phone_number|default:'' }}</div>
+                        </td>
+                        <td>{{ u.hospital.name|default:'Central Main' }}</td>
+                        <td>
+                            {% if u.is_active %}
+                            <span class="badge badge-success">Active</span>
+                            {% else %}
+                            <span class="badge badge-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                        <td style="text-align: right;">
+                            <a href="{% url 'accounts:user_toggle_status' u.id %}" class="btn btn-sm {% if u.is_active %}btn-secondary{% else %}btn-success{% endif %}" onclick="return confirm('Change status for user {{ u.username }}?');">
+                                {% if u.is_active %}<i class="bi bi-pause-fill"></i> Deactivate{% else %}<i class="bi bi-play-fill"></i> Activate{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 3rem; color: var(--slate-500);">
+                            <i class="bi bi-people" style="font-size: 2rem; display: block; margin-bottom: 0.5rem; color: var(--slate-300);"></i>
+                            No users found matching your criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

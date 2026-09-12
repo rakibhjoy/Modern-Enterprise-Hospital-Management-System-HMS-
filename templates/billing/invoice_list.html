@@ -1,0 +1,113 @@
+{% extends 'layouts/base.html' %}
+{% load humanize %}
+
+{% block title %}Invoices & Billing{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Patient Billing & Hospital Invoices</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Billing</span>
+        </div>
+    </div>
+    {% if not user.is_patient %}
+    <div class="page-actions">
+        <a href="{% url 'billing:invoice_create' %}" class="btn btn-primary">
+            <i class="bi bi-receipt-cutoff"></i> Create Master Invoice
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card" style="margin-bottom: 1.25rem;">
+    <div class="card-body" style="padding: 1rem 1.25rem;">
+        <form method="GET" style="display: flex; gap: 1rem; align-items: center;">
+            <div style="flex: 1;">
+                <input type="text" name="q" class="form-control" placeholder="Search by invoice #, patient name, MRN..." value="{{ search_query }}">
+            </div>
+            <div style="width: 180px;">
+                <select name="status" class="form-select" onchange="this.form.submit();">
+                    <option value="">All Statuses</option>
+                    {% for st_val, st_lbl in statuses %}
+                    <option value="{{ st_val }}" {% if status_filter == st_val %}selected{% endif %}>{{ st_lbl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary"><i class="bi bi-search"></i> Search</button>
+            {% if search_query or status_filter %}
+            <a href="{% url 'billing:invoice_list' %}" class="btn btn-secondary" style="padding: 0.6rem 0.8rem;"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Invoice Date</th>
+                        <th>Patient Name</th>
+                        <th>Total Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Balance Due</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in page_obj %}
+                    <tr>
+                        <td><strong style="color: var(--primary-700);">{{ inv.invoice_number }}</strong></td>
+                        <td>{{ inv.invoice_date|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'patients:patient_detail' inv.patient.mrn %}" style="font-weight: 700;">{{ inv.patient.full_name }}</a>
+                            <div style="font-size: 0.72rem; color: var(--slate-500);">MRN: {{ inv.patient.mrn }}</div>
+                        </td>
+                        <td><strong>${{ inv.total_amount|floatformat:2|intcomma }}</strong></td>
+                        <td>${{ inv.paid_amount|floatformat:2|intcomma }}</td>
+                        <td>
+                            {% if inv.balance_due > 0 %}
+                            <strong style="color: var(--danger);">${{ inv.balance_due|floatformat:2|intcomma }}</strong>
+                            {% else %}
+                            <span style="color: var(--success); font-weight: 700;">$0.00</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge {{ inv.badge_class }}">{{ inv.get_status_display }}</span></td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; gap: 0.35rem; justify-content: flex-end;">
+                                <a href="{% url 'billing:invoice_detail' inv.invoice_number %}" class="btn btn-sm btn-secondary" title="View Breakdown">
+                                    <i class="bi bi-receipt"></i> Details
+                                </a>
+                                {% if inv.balance_due > 0 and not user.is_patient %}
+                                <a href="{% url 'billing:payment_create' inv.invoice_number %}" class="btn btn-sm btn-success" title="Record Payment">
+                                    <i class="bi bi-credit-card"></i> Pay
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" style="text-align: center; color: var(--slate-400); padding: 3rem;">No invoices found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    {% if page_obj.has_other_pages %}
+    <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.82rem; color: var(--slate-500);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div style="display: flex; gap: 0.35rem;">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm btn-secondary">Prev</a>{% endif %}
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="btn btn-sm btn-secondary">Next</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

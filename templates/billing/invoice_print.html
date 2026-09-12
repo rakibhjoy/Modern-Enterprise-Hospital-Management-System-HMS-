@@ -1,0 +1,130 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hospital Bill & Invoice - {{ invoice.invoice_number }}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        body { background: #ffffff; color: #0f172a; padding: 2.5rem; font-family: var(--font-main); }
+        .invoice-container { max-width: 850px; margin: 0 auto; }
+        .hospital-header { border-bottom: 2px solid var(--primary-700); padding-bottom: 1.25rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body onload="window.print()">
+    <div class="invoice-container">
+        <!-- Hospital Branding Header -->
+        <div class="hospital-header">
+            <div>
+                <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--primary-700); margin-bottom: 0.25rem;">
+                    {{ HOSPITAL_NAME }}
+                </h1>
+                <p style="font-size: 0.85rem; color: var(--slate-600); margin: 0;">
+                    {{ HOSPITAL_ADDRESS }} | Tel: {{ HOSPITAL_PHONE }}
+                </p>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.8rem; font-weight: 800; color: var(--slate-500);">OFFICIAL HOSPITAL INVOICE</div>
+                <div style="font-size: 1.35rem; font-weight: 800; font-family: var(--font-mono); color: var(--slate-900);">{{ invoice.invoice_number }}</div>
+                <div style="font-size: 0.8rem; color: var(--slate-500);">Date: {{ invoice.invoice_date|date:"F d, Y" }}</div>
+            </div>
+        </div>
+
+        <!-- Bill To / Patient Info -->
+        <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 2rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; font-size: 0.88rem;">
+            <div>
+                <strong style="color: var(--slate-500); font-size: 0.78rem; text-transform: uppercase;">Billed Patient</strong>
+                <div style="font-size: 1.15rem; font-weight: 800; color: var(--slate-900);">{{ invoice.patient.full_name }}</div>
+                <div>MRN: <code>{{ invoice.patient.mrn }}</code></div>
+                <div>Phone: {{ invoice.patient.phone }}</div>
+                <div>{{ invoice.patient.address|default:'' }}</div>
+            </div>
+            <div style="text-align: right;">
+                <strong style="color: var(--slate-500); font-size: 0.78rem; text-transform: uppercase;">Payment Status</strong>
+                <div style="margin-top: 0.25rem;"><span class="badge {{ invoice.badge_class }}" style="font-size: 0.85rem;">{{ invoice.get_status_display }}</span></div>
+                <div style="margin-top: 0.5rem;">Due Date: <strong>{{ invoice.due_date|date:"M d, Y" }}</strong></div>
+            </div>
+        </div>
+
+        <!-- Itemized Charges -->
+        <table class="custom-table" style="margin-bottom: 2rem;">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Charge Description</th>
+                    <th>Category</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th style="text-align: right;">Total Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for it in invoice.items.all %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ it.description }}</strong></td>
+                    <td><span class="badge badge-secondary">{{ it.get_item_type_display }}</span></td>
+                    <td>{{ it.quantity }}</td>
+                    <td>${{ it.unit_price|floatformat:2 }}</td>
+                    <td style="text-align: right;"><strong>${{ it.total_price|floatformat:2 }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Totals Calculation -->
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 2.5rem;">
+            <div style="width: 320px; font-size: 0.9rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
+                    <span>Subtotal:</span>
+                    <strong>${{ invoice.subtotal|floatformat:2|intcomma }}</strong>
+                </div>
+                {% if invoice.discount_amount > 0 %}
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem; color: var(--danger);">
+                    <span>Discount:</span>
+                    <span>-${{ invoice.discount_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                {% if invoice.tax_amount > 0 %}
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
+                    <span>Tax ({{ invoice.tax_percentage }}%):</span>
+                    <span>+${{ invoice.tax_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem; font-size: 1.15rem; font-weight: 800; border-top: 1px solid var(--slate-300); padding-top: 0.5rem;">
+                    <span>Total Bill:</span>
+                    <span>${{ invoice.total_amount|floatformat:2|intcomma }}</span>
+                </div>
+                {% if invoice.insurance_covered_amount > 0 %}
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem; color: var(--primary-700);">
+                    <span>Insurance Settlement:</span>
+                    <span>-${{ invoice.insurance_covered_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem; color: var(--success); font-weight: 700;">
+                    <span>Paid Amount:</span>
+                    <span>${{ invoice.paid_amount|floatformat:2|intcomma }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 800; border-top: 2px solid var(--slate-900); padding-top: 0.5rem; color: {% if invoice.balance_due > 0 %}var(--danger){% else %}var(--success){% endif %};">
+                    <span>Balance Due:</span>
+                    <span>${{ invoice.balance_due|floatformat:2|intcomma }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cashier Signature -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 4rem; padding-top: 1rem; border-top: 1px dashed var(--slate-300);">
+            <div style="font-size: 0.8rem; color: var(--slate-500);">
+                Thank you for choosing {{ HOSPITAL_NAME }}.<br>
+                For billing inquiries, please contact Finance at {{ HOSPITAL_PHONE }}.
+            </div>
+            <div style="text-align: center; width: 200px;">
+                <div style="border-top: 1px solid var(--slate-800); padding-top: 0.35rem; font-size: 0.85rem; font-weight: 700;">
+                    Authorized Billing Officer
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

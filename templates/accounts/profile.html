@@ -1,0 +1,136 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}User Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>My Account Profile</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Profile</span>
+        </div>
+    </div>
+</div>
+
+<div class="form-row">
+    <!-- Left Profile Card -->
+    <div class="form-col" style="flex: 1; max-width: 380px;">
+        <div class="card" style="text-align: center;">
+            <div class="card-body">
+                <img src="{{ user.avatar_url }}" alt="{{ user.get_full_name }}" style="width: 100px; height: 100px; border-radius: var(--radius-full); object-fit: cover; border: 3px solid var(--primary-500); margin-bottom: 1rem;">
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--slate-900);">{{ user.get_full_name|default:user.username }}</h3>
+                <div style="margin-top: 0.35rem; margin-bottom: 1.25rem;">
+                    <span class="badge badge-primary">{{ user.get_role_display }}</span>
+                </div>
+                
+                <div style="border-top: 1px solid var(--border-light); padding-top: 1rem; text-align: left; font-size: 0.85rem;">
+                    <div style="margin-bottom: 0.5rem;"><strong style="color: var(--slate-600);">Username:</strong> {{ user.username }}</div>
+                    <div style="margin-bottom: 0.5rem;"><strong style="color: var(--slate-600);">Email:</strong> {{ user.email|default:'N/A' }}</div>
+                    <div style="margin-bottom: 0.5rem;"><strong style="color: var(--slate-600);">Phone:</strong> {{ user.phone_number|default:'N/A' }}</div>
+                    <div style="margin-bottom: 0.5rem;"><strong style="color: var(--slate-600);">Member Since:</strong> {{ user.date_joined|date:"M d, Y" }}</div>
+                    <div><strong style="color: var(--slate-600);">Hospital Branch:</strong> {{ user.hospital.name|default:'Central Main' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Login Activity -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-shield-check text-primary"></i> Login History</div>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for act in activities %}
+                        <tr>
+                            <td>{{ act.login_time|date:"M d, H:i" }}</td>
+                            <td><code style="font-size: 0.78rem;">{{ act.ip_address|default:'127.0.0.1' }}</code></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" style="text-align: center; color: var(--slate-400);">No recent activity recorded</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Profile Update Form -->
+    <div class="form-col" style="flex: 2;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-pencil-square text-primary"></i> Edit Profile Information</div>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label class="form-label">First Name</label>
+                                {{ form.first_name }}
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label class="form-label">Last Name</label>
+                                {{ form.last_name }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label class="form-label">Email Address</label>
+                                {{ form.email }}
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label class="form-label">Phone Number</label>
+                                {{ form.phone_number }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label class="form-label">Residential Address</label>
+                                {{ form.address }}
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label class="form-label">City</label>
+                                {{ form.city }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Profile Avatar</label>
+                        {{ form.profile_picture }}
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2"></i> Save Profile Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

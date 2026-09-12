@@ -1,0 +1,114 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Hospital Analytics & Management Reports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Hospital Analytics & Reports</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Reports</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'reports:export_patients' %}" class="btn btn-secondary">
+            <i class="bi bi-file-earmark-spreadsheet"></i> Export Patients CSV
+        </a>
+        <a href="{% url 'reports:export_invoices' %}" class="btn btn-secondary">
+            <i class="bi bi-file-earmark-bar-graph"></i> Export Invoices CSV
+        </a>
+    </div>
+</div>
+
+<!-- Financial KPI Strip -->
+<div class="kpi-grid" style="margin-bottom:1.5rem;">
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Total Revenue Collected</div>
+            <div class="kpi-value">${{ total_revenue|floatformat:0 }}</div>
+            <div class="kpi-badge badge-success">All Time</div>
+        </div>
+        <div class="kpi-icon-box icon-emerald"><i class="bi bi-cash-coin"></i></div>
+    </div>
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Monthly Revenue</div>
+            <div class="kpi-value">${{ monthly_revenue|floatformat:0 }}</div>
+            <div class="kpi-badge badge-primary">This Month</div>
+        </div>
+        <div class="kpi-icon-box icon-blue"><i class="bi bi-graph-up-arrow"></i></div>
+    </div>
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Outstanding Receivables</div>
+            <div class="kpi-value" style="color:var(--danger);">${{ outstanding_balance|floatformat:0 }}</div>
+            <div class="kpi-badge badge-danger">Pending</div>
+        </div>
+        <div class="kpi-icon-box icon-rose"><i class="bi bi-exclamation-triangle"></i></div>
+    </div>
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Registered Patients</div>
+            <div class="kpi-value">{{ total_patients }}</div>
+            <div class="kpi-badge badge-indigo">+{{ new_patients_this_month }} this month</div>
+        </div>
+        <div class="kpi-icon-box icon-indigo"><i class="bi bi-people-fill"></i></div>
+    </div>
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">OPD Consultations (MTD)</div>
+            <div class="kpi-value">{{ opd_this_month }}</div>
+            <div class="kpi-badge badge-primary">Month to Date</div>
+        </div>
+        <div class="kpi-icon-box icon-blue"><i class="bi bi-clipboard2-pulse"></i></div>
+    </div>
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Active IPD Admissions</div>
+            <div class="kpi-value">{{ active_admissions }}</div>
+            <div class="kpi-badge badge-warning">In Wards</div>
+        </div>
+        <div class="kpi-icon-box icon-amber"><i class="bi bi-hospital"></i></div>
+    </div>
+</div>
+
+<!-- Monthly Revenue Chart -->
+<div class="card">
+    <div class="card-header"><div class="card-title"><i class="bi bi-bar-chart-fill text-primary"></i> 6-Month Revenue Trend</div></div>
+    <div class="card-body">
+        <canvas id="revenueChart" style="max-height: 320px;"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const ctx = document.getElementById('revenueChart').getContext('2d');
+const revenueData = {{ monthly_data|safe }};
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: revenueData.map(d => d.month),
+        datasets: [{
+            label: 'Revenue ($)',
+            data: revenueData.map(d => d.revenue),
+            backgroundColor: 'rgba(6, 182, 212, 0.25)',
+            borderColor: 'rgba(6, 182, 212, 1)',
+            borderWidth: 2,
+            borderRadius: 6,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+        },
+        scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.15)' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+</script>
+{% endblock %}

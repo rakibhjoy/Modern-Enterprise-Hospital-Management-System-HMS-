@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagnostic Laboratory Report - {{ order.order_number }}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        body { background: #ffffff; color: #0f172a; padding: 2.5rem; font-family: var(--font-main); }
+        .report-container { max-width: 850px; margin: 0 auto; }
+        .hospital-header { border-bottom: 2px solid var(--primary-700); padding-bottom: 1.25rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body onload="window.print()">
+    <div class="report-container">
+        <!-- Hospital Header -->
+        <div class="hospital-header">
+            <div>
+                <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--primary-700); margin-bottom: 0.25rem;">
+                    {{ HOSPITAL_NAME }}
+                </h1>
+                <p style="font-size: 0.85rem; color: var(--slate-600); margin: 0;">
+                    Diagnostic Laboratory & Pathology Center | {{ HOSPITAL_ADDRESS }}
+                </p>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.78rem; font-weight: 800; color: var(--slate-500);">OFFICIAL DIAGNOSTIC REPORT</div>
+                <div style="font-size: 1.25rem; font-weight: 800; font-family: var(--font-mono); color: var(--slate-900);">{{ order.order_number }}</div>
+                <div style="font-size: 0.8rem; color: var(--slate-500);">Reported: {% now "M d, Y H:i" %}</div>
+            </div>
+        </div>
+
+        <!-- Patient Demographics -->
+        <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-bottom: 2rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: 0.88rem;">
+            <div><strong>Patient:</strong> {{ order.patient.full_name }}</div>
+            <div><strong>MRN:</strong> <code>{{ order.patient.mrn }}</code></div>
+            <div><strong>Age / Gender:</strong> {{ order.patient.age }}y / {{ order.patient.get_gender_display }}</div>
+            <div><strong>Ordering Physician:</strong> {{ order.doctor.full_name }}</div>
+        </div>
+
+        <!-- Diagnostic Findings Table -->
+        <table class="custom-table" style="margin-bottom: 2.5rem;">
+            <thead>
+                <tr>
+                    <th>Test Name</th>
+                    <th>Measured Finding</th>
+                    <th>Reference Interval</th>
+                    <th>Flag</th>
+                    <th>Interpretation</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                <tr>
+                    <td>
+                        <strong>{{ item.test.name }}</strong>
+                        <div style="font-size: 0.72rem; color: var(--slate-500);">Specimen: {{ item.test.get_sample_type_display }}</div>
+                    </td>
+                    <td>
+                        <strong style="font-size: 1rem; color: var(--slate-900);">
+                            {{ item.result.result_value|default:'Pending' }} {{ item.result.unit }}
+                        </strong>
+                    </td>
+                    <td><code>{{ item.test.reference_range }} {{ item.test.unit }}</code></td>
+                    <td>
+                        {% if item.result %}
+                        <span class="badge {{ item.result.flag_badge }}">{{ item.result.get_flag_display }}</span>
+                        {% else %}
+                        <span class="badge badge-secondary">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 0.85rem; color: var(--slate-600);">{{ item.result.remarks|default:'-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Signatures -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 5rem; padding-top: 1rem; border-top: 1px dashed var(--slate-300);">
+            <div>
+                <div style="font-size: 0.75rem; color: var(--slate-400);">Quality Control Verified</div>
+                <div style="font-size: 0.82rem; color: var(--slate-600);">ISO 15189 Accredited Clinical Laboratory</div>
+            </div>
+            <div style="text-align: center; width: 220px;">
+                <div style="border-top: 1px solid var(--slate-800); padding-top: 0.35rem; font-size: 0.85rem; font-weight: 700;">
+                    Consultant Pathologist
+                </div>
+                <div style="font-size: 0.75rem; color: var(--slate-500);">Authorized Report Signoff</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

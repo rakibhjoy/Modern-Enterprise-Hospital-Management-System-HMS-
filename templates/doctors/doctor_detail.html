@@ -1,0 +1,87 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}{{ doctor.full_name }} - Specialist Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>{{ doctor.full_name }}</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'doctors:doctor_list' %}">Doctors</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>{{ doctor.full_name }}</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'appointments:appointment_create' %}?doctor_id={{ doctor.id }}" class="btn btn-primary">
+            <i class="bi bi-calendar-plus"></i> Book Consultation
+        </a>
+    </div>
+</div>
+
+<div class="form-row">
+    <!-- Left Doctor Bio Card -->
+    <div class="form-col" style="flex: 1; max-width: 380px;">
+        <div class="card" style="text-align: center;">
+            <div class="card-body">
+                <img src="{{ doctor.user.avatar_url }}" alt="{{ doctor.full_name }}" style="width: 100px; height: 100px; border-radius: var(--radius-full); object-fit: cover; border: 3px solid var(--primary-500); margin-bottom: 1rem;">
+                <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--slate-900);">{{ doctor.full_name }}</h3>
+                <div style="margin-top: 0.35rem; margin-bottom: 1.25rem;">
+                    <span class="badge badge-primary">{{ doctor.get_specialization_display }}</span>
+                </div>
+
+                <div style="text-align: left; font-size: 0.85rem; border-top: 1px solid var(--border-light); padding-top: 1rem;">
+                    <div style="margin-bottom: 0.5rem;"><strong>Department:</strong> {{ doctor.department.name|default:'General' }}</div>
+                    <div style="margin-bottom: 0.5rem;"><strong>License Number:</strong> <code>{{ doctor.license_number }}</code></div>
+                    <div style="margin-bottom: 0.5rem;"><strong>Qualifications:</strong> {{ doctor.qualification }}</div>
+                    <div style="margin-bottom: 0.5rem;"><strong>Experience:</strong> {{ doctor.experience_years }} Years Clinical Practice</div>
+                    <div style="margin-bottom: 0.5rem;"><strong>Consultation Fee:</strong> <span style="font-weight: 700; color: var(--primary-700);">${{ doctor.consultation_fee }}</span></div>
+                    <div><strong>Assigned Chamber:</strong> Room {{ doctor.assigned_room.room_number|default:'101' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Doctor Schedules & Bio -->
+    <div class="form-col" style="flex: 2;">
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header"><div class="card-title"><i class="bi bi-person-lines-fill text-primary"></i> Professional Biography</div></div>
+            <div class="card-body">
+                <p style="color: var(--slate-700); line-height: 1.7; font-size: 0.95rem;">
+                    {{ doctor.biography|default:'Senior medical consultant providing evidence-based clinical diagnostics, inpatient management, and advanced outpatient consultations.' }}
+                </p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="bi bi-clock text-indigo"></i> Weekly Consultation Schedule</div></div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Day of Week</th>
+                            <th>Time Window</th>
+                            <th>Slot Duration</th>
+                            <th>Max Capacity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sch in schedules %}
+                        <tr>
+                            <td><strong>{{ sch.get_day_of_week_display }}</strong></td>
+                            <td>{{ sch.start_time|time:"H:i" }} - {{ sch.end_time|time:"H:i" }}</td>
+                            <td>{{ sch.slot_duration_minutes }} mins</td>
+                            <td><span class="badge badge-primary">{{ sch.max_patients }} patients</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="text-align: center; color: var(--slate-400); padding: 2rem;">No regular schedule posted. Consultations by walk-in or appointment.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

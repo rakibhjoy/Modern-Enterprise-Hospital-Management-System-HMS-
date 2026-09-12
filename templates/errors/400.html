@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>400 Bad Request | CarePoint HMS</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--color-bg-base, #0f172a); margin: 0; font-family: 'Inter', sans-serif; }
+        .error-container { text-align: center; padding: 3rem 2rem; max-width: 480px; }
+        .error-code { font-size: 6rem; font-weight: 800; background: linear-gradient(135deg, #f59e0b, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; }
+        .error-title { font-size: 1.5rem; font-weight: 600; color: #f1f5f9; margin: 1rem 0 0.5rem; }
+        .error-desc { color: #94a3b8; margin-bottom: 2rem; line-height: 1.6; }
+        .btn-home { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.75rem; background: #0ea5e9; color: #fff; border-radius: 0.5rem; text-decoration: none; font-weight: 600; transition: background 0.2s; }
+        .btn-home:hover { background: #0284c7; }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-code">400</div>
+        <h1 class="error-title">Bad Request</h1>
+        <p class="error-desc">The server could not understand your request. Please check your input and try again. If the problem persists, contact your system administrator.</p>
+        <a href="/" class="btn-home">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.707 1.5Z"/></svg>
+            Return to Dashboard
+        </a>
+    </div>
+</body>
+</html>

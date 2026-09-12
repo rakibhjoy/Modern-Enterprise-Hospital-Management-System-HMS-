@@ -1,0 +1,71 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Radiology & Medical Imaging{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Radiology & Medical Imaging</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Radiology</span>
+        </div>
+    </div>
+    {% if not user.is_patient %}
+    <div class="page-actions">
+        <a href="{% url 'laboratory:radiology_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Request Imaging Scan
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Scan #</th>
+                        <th>Date</th>
+                        <th>Patient</th>
+                        <th>Scan Type</th>
+                        <th>Anatomical Region</th>
+                        <th>Doctor</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Attachment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rad in radiology_orders %}
+                    <tr>
+                        <td><strong style="color: var(--primary-700);">{{ rad.order_number }}</strong></td>
+                        <td>{{ rad.order_date|date:"M d, Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'patients:patient_detail' rad.patient.mrn %}" style="font-weight: 700;">{{ rad.patient.full_name }}</a>
+                            <div style="font-size: 0.72rem; color: var(--slate-500);">MRN: {{ rad.patient.mrn }}</div>
+                        </td>
+                        <td><strong>{{ rad.get_scan_type_display }}</strong></td>
+                        <td>{{ rad.body_part }}</td>
+                        <td>{{ rad.doctor.full_name }}</td>
+                        <td><span class="badge badge-warning">{{ rad.get_status_display }}</span></td>
+                        <td style="text-align: right;">
+                            {% if rad.image_file %}
+                            <a href="{{ rad.image_file.url }}" target="_blank" class="btn btn-sm btn-secondary">
+                                <i class="bi bi-file-image"></i> View Scan
+                            </a>
+                            {% else %}
+                            <span style="color: var(--slate-400); font-size: 0.8rem;">No scan uploaded</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" style="text-align: center; color: var(--slate-400); padding: 3rem;">No radiology orders recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

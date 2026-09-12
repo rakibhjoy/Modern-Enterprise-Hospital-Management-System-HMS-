@@ -1,0 +1,122 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Patient Medical Portal | {{ patient.full_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Welcome, {{ patient.first_name }}!</h1>
+        <div class="breadcrumb-nav">
+            <span>Medical Record Number:</span>
+            <strong style="color: var(--primary-600);">{{ patient.mrn }}</strong>
+            <span class="breadcrumb-separator">/</span>
+            <span>Blood Group: {{ patient.get_blood_group_display }}</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'appointments:appointment_create' %}" class="btn btn-primary">
+            <i class="bi bi-calendar-plus"></i> Book Doctor Visit
+        </a>
+    </div>
+</div>
+
+<div class="form-row">
+    <!-- Left: Appointments & Prescriptions -->
+    <div class="form-col" style="flex: 1.4;">
+        <!-- Upcoming Appointments -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-calendar-check text-primary"></i> My Upcoming Appointments</div>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Doctor & Specialty</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for apt in upcoming_appointments %}
+                        <tr>
+                            <td>
+                                <strong>{{ apt.appointment_date|date:"l, M d, Y" }}</strong>
+                                <div style="font-size: 0.75rem; color: var(--slate-500);">{{ apt.appointment_time|time:"H:i" }}</div>
+                            </td>
+                            <td>
+                                <strong>{{ apt.doctor.full_name }}</strong>
+                                <div style="font-size: 0.72rem; color: var(--slate-500);">{{ apt.doctor.get_specialization_display }}</div>
+                            </td>
+                            <td><span class="badge {{ apt.status_badge }}">{{ apt.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" style="text-align: center; color: var(--slate-400); padding: 1.5rem;">No upcoming appointments scheduled.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Prescriptions -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-capsule text-indigo"></i> My Active Prescriptions</div>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Rx #</th>
+                            <th>Prescribing Doctor</th>
+                            <th>Date</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rx in my_prescriptions %}
+                        <tr>
+                            <td><strong style="color: var(--primary-700);">{{ rx.prescription_number }}</strong></td>
+                            <td>{{ rx.doctor.full_name }}</td>
+                            <td>{{ rx.prescription_date|date:"M d, Y" }}</td>
+                            <td style="text-align: right;">
+                                <a href="{% url 'prescriptions:prescription_detail' rx.prescription_number %}" class="btn btn-sm btn-secondary">
+                                    <i class="bi bi-printer"></i> View / Print
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="text-align: center; color: var(--slate-400); padding: 1.5rem;">No prescriptions issued yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Clinical Timeline -->
+    <div class="form-col" style="flex: 1;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-clock-history text-success"></i> My Medical Timeline</div>
+            </div>
+            <div class="card-body">
+                <div class="timeline" style="margin: 0; padding-left: 1.5rem;">
+                    {% for evt in my_timeline %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-time">{{ evt.event_date|date:"M d, Y" }}</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">{{ evt.title }}</div>
+                            <div class="timeline-desc">{{ evt.description }}</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div style="text-align: center; color: var(--slate-400); padding: 2rem;">No timeline events recorded yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

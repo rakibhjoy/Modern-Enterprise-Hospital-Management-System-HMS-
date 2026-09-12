@@ -1,0 +1,205 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>{{ title }}</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'patients:patient_list' %}">Patients</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Registration</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 900px; margin: 0 auto;">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-person-badge-fill text-primary"></i> Patient Medical Registration Record</div>
+    </div>
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--slate-900); margin-bottom: 1rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.4rem;">
+                1. Personal & Contact Information
+            </h3>
+            
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">First Name *</label>
+                        {{ form.first_name }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Last Name *</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Date of Birth *</label>
+                        {{ form.date_of_birth }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Gender *</label>
+                        {{ form.gender }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Blood Group</label>
+                        {{ form.blood_group }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Marital Status</label>
+                        {{ form.marital_status }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Primary Phone *</label>
+                        {{ form.phone }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        {{ form.email }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">National ID / Passport</label>
+                        {{ form.national_id }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col" style="flex: 2;">
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        {{ form.address }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">City</label>
+                        {{ form.city }}
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--slate-900); margin-top: 1.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.4rem;">
+                2. Emergency Contact & Health Insurance
+            </h3>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Emergency Contact Name</label>
+                        {{ form.emergency_contact_name }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Relationship</label>
+                        {{ form.emergency_contact_relation }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Emergency Phone</label>
+                        {{ form.emergency_contact_phone }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Insurance Provider</label>
+                        {{ form.insurance_provider }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Insurance Policy / Member ID</label>
+                        {{ form.insurance_policy_number }}
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--slate-900); margin-top: 1.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.4rem;">
+                3. Clinical Background & Allergies
+            </h3>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label" style="color: var(--danger);">Known Allergies</label>
+                        {{ form.known_allergies }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Chronic Conditions</label>
+                        {{ form.chronic_conditions }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Surgical History</label>
+                        {{ form.surgical_history }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Family Medical History</label>
+                        {{ form.family_medical_history }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Patient Photo</label>
+                        {{ form.photo }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Hospital Branch</label>
+                        {{ form.hospital }}
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <a href="{% url 'patients:patient_list' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2-circle"></i> Save Patient Record</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

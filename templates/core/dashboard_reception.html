@@ -1,0 +1,106 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Front Desk & Reception Queue{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Front Desk & Patient Reception</h1>
+        <div class="breadcrumb-nav">
+            <span>Front Desk</span>
+            <span class="breadcrumb-separator">/</span>
+            <span>Live Queue & Patient Check-in</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'patients:patient_create' %}" class="btn btn-primary">
+            <i class="bi bi-person-plus-fill"></i> Register New Patient
+        </a>
+        <a href="{% url 'appointments:appointment_create' %}" class="btn btn-secondary">
+            <i class="bi bi-calendar-plus"></i> Book Appointment
+        </a>
+    </div>
+</div>
+
+<div class="form-row">
+    <!-- Today's Appointments & Check-in -->
+    <div class="form-col" style="flex: 1.5;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-calendar-check text-primary"></i> Today's Scheduled Visits</div>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Token</th>
+                                <th>Time</th>
+                                <th>Patient Name</th>
+                                <th>Doctor</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for apt in today_appointments %}
+                            <tr>
+                                <td><span class="badge badge-primary">#{{ apt.token_number }}</span></td>
+                                <td style="font-weight: 600;">{{ apt.appointment_time|time:"H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'patients:patient_detail' apt.patient.mrn %}" style="font-weight: 700;">{{ apt.patient.full_name }}</a>
+                                    <div style="font-size: 0.75rem; color: var(--slate-500);">MRN: {{ apt.patient.mrn }}</div>
+                                </td>
+                                <td>{{ apt.doctor.full_name }}</td>
+                                <td><span class="badge {{ apt.status_badge }}">{{ apt.get_status_display }}</span></td>
+                                <td style="text-align: right;">
+                                    {% if apt.status == 'CONFIRMED' %}
+                                    <a href="{% url 'appointments:appointment_checkin' apt.id %}" class="btn btn-sm btn-success">
+                                        <i class="bi bi-box-arrow-in-right"></i> Check-in
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" style="text-align: center; color: var(--slate-400); padding: 2rem;">No visits scheduled today.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Waiting Queue -->
+    <div class="form-col" style="flex: 1;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-people text-warning"></i> Waiting In Clinic ({{ waiting_queue.count }})</div>
+                <a href="{% url 'appointments:live_queue' %}" class="btn btn-sm btn-secondary">Full Board</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in waiting_queue %}
+                        <tr>
+                            <td><span class="badge badge-warning" style="font-size: 0.9rem;">#{{ q.token_number }}</span></td>
+                            <td><strong>{{ q.appointment.patient.full_name }}</strong></td>
+                            <td>{{ q.doctor.full_name }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" style="text-align: center; color: var(--slate-400); padding: 1.5rem;">Queue is clear. No waiting patients.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

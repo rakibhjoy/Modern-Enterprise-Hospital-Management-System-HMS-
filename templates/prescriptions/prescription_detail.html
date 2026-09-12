@@ -1,0 +1,131 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Prescription - {{ prescription.prescription_number }}{% endblock %}
+
+{% block content %}
+<div class="page-header no-print">
+    <div class="page-title-wrap">
+        <h1>Prescription {{ prescription.prescription_number }}</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'prescriptions:prescription_list' %}">Prescriptions</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>{{ prescription.prescription_number }}</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <button type="button" class="btn btn-primary" data-action="print">
+            <i class="bi bi-printer-fill"></i> Print Prescription
+        </button>
+    </div>
+</div>
+
+<!-- Formal Printable Rx Document -->
+<div class="card print-document" style="max-width: 850px; margin: 0 auto; padding: 2.5rem; background: #ffffff;">
+    <!-- Hospital & Doctor Header -->
+    <div class="print-header" style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--primary-600); padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--primary-700); margin-bottom: 0.25rem;">
+                {{ HOSPITAL_NAME }}
+            </h2>
+            <div style="font-size: 0.85rem; color: var(--slate-600);">
+                {{ HOSPITAL_ADDRESS }}<br>
+                Tel: {{ HOSPITAL_PHONE }} | Email: {{ HOSPITAL_EMAIL }}
+            </div>
+        </div>
+        <div style="text-align: right;">
+            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--slate-900); margin-bottom: 0.2rem;">
+                {{ prescription.doctor.full_name }}
+            </h3>
+            <div style="font-size: 0.85rem; color: var(--primary-800); font-weight: 600;">
+                {{ prescription.doctor.get_specialization_display }}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--slate-500);">
+                {{ prescription.doctor.qualification }} | Reg #{{ prescription.doctor.license_number }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Demographics Bar -->
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-bottom: 2rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: 0.88rem;">
+        <div><strong>Patient:</strong> {{ prescription.patient.full_name }}</div>
+        <div><strong>MRN:</strong> <code>{{ prescription.patient.mrn }}</code></div>
+        <div><strong>Age / Gender:</strong> {{ prescription.patient.age }}y / {{ prescription.patient.get_gender_display }}</div>
+        <div><strong>Date:</strong> {{ prescription.prescription_date|date:"F d, Y" }}</div>
+    </div>
+
+    <!-- Diagnosis Banner -->
+    {% if prescription.diagnosis %}
+    <div style="margin-bottom: 1.75rem; font-size: 0.95rem;">
+        <strong style="color: var(--slate-700);">Clinical Diagnosis:</strong> 
+        <span style="font-weight: 700; color: var(--slate-900);">{{ prescription.diagnosis }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Rx Symbol & Medication Table -->
+    <div style="font-size: 2.2rem; font-family: serif; font-weight: 800; color: var(--primary-700); margin-bottom: 0.5rem;">℞</div>
+    
+    <table class="custom-table" style="margin-bottom: 2rem;">
+        <thead>
+            <tr>
+                <th style="width: 40px;">#</th>
+                <th>Medicine Name & Strength</th>
+                <th>Dosage</th>
+                <th>Frequency</th>
+                <th>Duration</th>
+                <th>Instructions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in prescription.items.all %}
+            <tr>
+                <td><strong>{{ forloop.counter }}</strong></td>
+                <td>
+                    <strong style="color: var(--slate-900); font-size: 0.95rem;">{{ item.medicine_name }}</strong>
+                    {% if item.generic_name %}<div style="font-size: 0.75rem; color: var(--slate-500);">{{ item.generic_name }}</div>{% endif %}
+                </td>
+                <td>{{ item.dosage }}</td>
+                <td><strong>{{ item.frequency }}</strong></td>
+                <td>{{ item.duration }}</td>
+                <td>
+                    <div><span class="badge badge-primary">{{ item.get_food_relation_display }}</span></div>
+                    {% if item.instructions %}<div style="font-size: 0.78rem; color: var(--slate-600); margin-top: 0.2rem;">{{ item.instructions }}</div>{% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" style="text-align: center; color: var(--slate-400);">No medications listed.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Advice & Follow-up -->
+    {% if prescription.general_advice %}
+    <div style="margin-bottom: 1.25rem; font-size: 0.88rem;">
+        <strong style="color: var(--slate-800);">General Advice & Lifestyle:</strong>
+        <p style="color: var(--slate-600); margin-top: 0.25rem;">{{ prescription.general_advice }}</p>
+    </div>
+    {% endif %}
+
+    {% if prescription.follow_up_advice %}
+    <div style="margin-bottom: 2rem; font-size: 0.88rem;">
+        <strong style="color: var(--slate-800);">Follow-up:</strong>
+        <span style="color: var(--primary-700); font-weight: 600;">{{ prescription.follow_up_advice }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Bottom Signature & Digital Verification Block -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 4rem; padding-top: 1.5rem; border-top: 1px dashed var(--slate-300);">
+        <div>
+            <div style="font-size: 0.75rem; color: var(--slate-400);">Digital Verification Code:</div>
+            <code style="font-size: 0.78rem; font-weight: 700; color: var(--slate-600);">{{ prescription.verification_code }}</code>
+        </div>
+        <div style="text-align: center; width: 220px;">
+            <div style="border-top: 1px solid var(--slate-800); padding-top: 0.35rem; font-size: 0.85rem; font-weight: 700;">
+                Dr. {{ prescription.doctor.user.last_name }} (MD)
+            </div>
+            <div style="font-size: 0.75rem; color: var(--slate-500);">Authorized Medical Practitioner</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

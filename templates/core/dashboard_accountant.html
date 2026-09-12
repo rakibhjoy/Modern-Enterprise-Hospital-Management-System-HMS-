@@ -1,0 +1,90 @@
+{% extends 'layouts/base.html' %}
+{% load humanize %}
+
+{% block title %}Finance & Accounting Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Finance & Billing Operations</h1>
+        <div class="breadcrumb-nav">
+            <span>Accounting</span>
+            <span class="breadcrumb-separator">/</span>
+            <span>Invoices, Payments & Collections</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'billing:invoice_create' %}" class="btn btn-primary">
+            <i class="bi bi-receipt-cutoff"></i> Create Master Invoice
+        </a>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Today's Revenue</div>
+            <div class="kpi-value">${{ today_revenue|floatformat:2|intcomma }}</div>
+            <div class="kpi-trend trend-up">All cash & electronic settlements</div>
+        </div>
+        <div class="kpi-icon-box icon-emerald"><i class="bi bi-cash-stack"></i></div>
+    </div>
+
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Unpaid Invoices</div>
+            <div class="kpi-value">{{ unpaid_invoices.count }}</div>
+            <div class="kpi-trend trend-down">Pending patient/insurance settlement</div>
+        </div>
+        <div class="kpi-icon-box icon-rose"><i class="bi bi-exclamation-circle-fill"></i></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-file-earmark-spreadsheet text-primary"></i> Outstanding Invoices</div>
+        <a href="{% url 'billing:invoice_list' %}" class="btn btn-sm btn-secondary">Full Invoices Table</a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Patient</th>
+                        <th>Invoice Date</th>
+                        <th>Total</th>
+                        <th>Paid</th>
+                        <th>Balance Due</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in unpaid_invoices %}
+                    <tr>
+                        <td><strong>{{ inv.invoice_number }}</strong></td>
+                        <td>
+                            <a href="{% url 'patients:patient_detail' inv.patient.mrn %}"><strong>{{ inv.patient.full_name }}</strong></a>
+                            <div style="font-size: 0.72rem; color: var(--slate-500);">MRN: {{ inv.patient.mrn }}</div>
+                        </td>
+                        <td>{{ inv.invoice_date|date:"M d, Y" }}</td>
+                        <td>${{ inv.total_amount|floatformat:2 }}</td>
+                        <td>${{ inv.paid_amount|floatformat:2 }}</td>
+                        <td><strong style="color: var(--danger);">${{ inv.balance_due|floatformat:2 }}</strong></td>
+                        <td><span class="badge {{ inv.badge_class }}">{{ inv.get_status_display }}</span></td>
+                        <td style="text-align: right;">
+                            <a href="{% url 'billing:payment_create' inv.invoice_number %}" class="btn btn-sm btn-success">
+                                <i class="bi bi-credit-card"></i> Pay
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" style="text-align: center; color: var(--slate-400); padding: 2rem;">No outstanding invoices.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

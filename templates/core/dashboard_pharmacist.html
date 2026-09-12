@@ -1,0 +1,121 @@
+{% extends 'layouts/base.html' %}
+{% load humanize %}
+
+{% block title %}Pharmacy Dispensary Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Pharmacy & Dispensary</h1>
+        <div class="breadcrumb-nav">
+            <span>Pharmacy</span>
+            <span class="breadcrumb-separator">/</span>
+            <span>Inventory & Point-of-Sale</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'pharmacy:medicine_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add New Medicine
+        </a>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Today's Dispensed Sales</div>
+            <div class="kpi-value">${{ total_sales_amount|floatformat:2|intcomma }}</div>
+            <div class="kpi-trend trend-up">{{ today_sales.count }} transactions processed</div>
+        </div>
+        <div class="kpi-icon-box icon-emerald"><i class="bi bi-cash-coin"></i></div>
+    </div>
+
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Low Stock Alert Items</div>
+            <div class="kpi-value">{{ low_stock.count }}</div>
+            <div class="kpi-trend trend-down">Below reorder threshold</div>
+        </div>
+        <div class="kpi-icon-box icon-amber"><i class="bi bi-exclamation-triangle-fill"></i></div>
+    </div>
+
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Expiring in 60 Days</div>
+            <div class="kpi-value">{{ expiring_soon.count }}</div>
+            <div class="kpi-trend trend-neutral">Requires batch inspection</div>
+        </div>
+        <div class="kpi-icon-box icon-rose"><i class="bi bi-calendar-x"></i></div>
+    </div>
+</div>
+
+<div class="form-row">
+    <!-- Low Stock Inventory List -->
+    <div class="form-col" style="flex: 1.2;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-box-seam text-primary"></i> Critical Reorder Required</div>
+                <a href="{% url 'pharmacy:medicine_list' %}" class="btn btn-sm btn-secondary">Full Catalog</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Brand / Generic</th>
+                            <th>Form</th>
+                            <th>Stock</th>
+                            <th>Min Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for med in low_stock %}
+                        <tr>
+                            <td>
+                                <strong>{{ med.name }}</strong>
+                                <div style="font-size: 0.72rem; color: var(--slate-500);">{{ med.generic_name }} ({{ med.strength }})</div>
+                            </td>
+                            <td>{{ med.get_dosage_form_display }}</td>
+                            <td><span class="badge badge-danger">{{ med.stock_quantity }} units</span></td>
+                            <td>{{ med.minimum_stock_level }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="text-align: center; color: var(--slate-400); padding: 1.5rem;">All medicines above minimum stock levels.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expiring Medicines -->
+    <div class="form-col" style="flex: 1;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-calendar-x-fill text-warning"></i> Near-Expiry Batches</div>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Batch</th>
+                            <th>Expiry</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for med in expiring_soon %}
+                        <tr>
+                            <td><strong>{{ med.name }}</strong></td>
+                            <td><code>{{ med.batch_number }}</code></td>
+                            <td><span class="badge badge-warning">{{ med.expiry_date|date:"M d, Y" }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" style="text-align: center; color: var(--slate-400); padding: 1.5rem;">No near-expiry medicines.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

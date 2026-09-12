@@ -1,0 +1,16 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}System Error (500){% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 4rem 1rem;">
+    <div style="font-size: 5rem; font-weight: 800; color: var(--warning); line-height: 1; margin-bottom: 1rem;">500</div>
+    <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--slate-800); margin-bottom: 0.75rem;">Internal Hospital Server Error</h2>
+    <p style="color: var(--slate-500); max-width: 500px; margin: 0 auto 2rem auto;">
+        An unexpected condition occurred while processing this clinical operation. The incident has been recorded in the audit log for engineering review.
+    </p>
+    <a href="{% url 'core:dashboard' %}" class="btn btn-primary">
+        <i class="bi bi-arrow-clockwise"></i> Return to Main Portal
+    </a>
+</div>
+{% endblock %}

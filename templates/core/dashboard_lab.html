@@ -1,0 +1,98 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Diagnostic Laboratory Workbench{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Diagnostic Laboratory & Radiology</h1>
+        <div class="breadcrumb-nav">
+            <span>Diagnostics</span>
+            <span class="breadcrumb-separator">/</span>
+            <span>LIS Sample Queue & Reports</span>
+        </div>
+    </div>
+</div>
+
+<div class="form-row">
+    <!-- Pending Lab Orders -->
+    <div class="form-col" style="flex: 1.3;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-eyedropper text-primary"></i> Pending Diagnostic Orders ({{ pending_orders.count }})</div>
+                <a href="{% url 'laboratory:lab_order_list' %}" class="btn btn-sm btn-secondary">All Lab Orders</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Patient</th>
+                                <th>Ordering Doctor</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in pending_orders %}
+                            <tr>
+                                <td><strong style="color: var(--primary-700);">{{ order.order_number }}</strong></td>
+                                <td>
+                                    <a href="{% url 'patients:patient_detail' order.patient.mrn %}"><strong>{{ order.patient.full_name }}</strong></a>
+                                    <div style="font-size: 0.72rem; color: var(--slate-500);">MRN: {{ order.patient.mrn }}</div>
+                                </td>
+                                <td>{{ order.doctor.full_name }}</td>
+                                <td><span class="badge {{ order.badge_class }}">{{ order.get_status_display }}</span></td>
+                                <td style="text-align: right;">
+                                    <a href="{% url 'laboratory:lab_order_detail' order.order_number %}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-pencil-square"></i> Enter Results
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" style="text-align: center; color: var(--slate-400); padding: 2rem;">No pending laboratory orders.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Radiology Orders -->
+    <div class="form-col" style="flex: 1;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-bounding-box text-indigo"></i> Radiology & Scans</div>
+                <a href="{% url 'laboratory:radiology_list' %}" class="btn btn-sm btn-secondary">All Scans</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Scan</th>
+                            <th>Patient</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rad in recent_radiology %}
+                        <tr>
+                            <td>
+                                <strong>{{ rad.get_scan_type_display }}</strong>
+                                <div style="font-size: 0.72rem; color: var(--slate-500);">{{ rad.body_part }}</div>
+                            </td>
+                            <td>{{ rad.patient.full_name }}</td>
+                            <td><span class="badge badge-warning">{{ rad.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" style="text-align: center; color: var(--slate-400); padding: 1.5rem;">No active scan requisitions.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

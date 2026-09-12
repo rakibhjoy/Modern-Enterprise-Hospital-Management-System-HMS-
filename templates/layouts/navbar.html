@@ -1,0 +1,77 @@
+<header class="app-header">
+    <div class="header-left">
+        <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Toggle Navigation">
+            <i class="bi bi-list"></i>
+        </button>
+
+        <form action="{% url 'core:global_search' %}" method="GET" class="header-search">
+            <i class="bi bi-search"></i>
+            <input type="search" name="q" placeholder="Search patients (MRN), doctors, tests, medicines..." value="{{ request.GET.q|default:'' }}">
+        </form>
+
+        {% if CURRENT_HOSPITAL %}
+        <span class="badge badge-primary" style="font-size: 0.72rem; display: flex; align-items: center; gap: 0.35rem;">
+            <i class="bi bi-geo-alt-fill"></i>
+            <span>{{ CURRENT_HOSPITAL.name }}</span>
+        </span>
+        {% endif %}
+    </div>
+
+    <div class="header-right">
+        {% if user.is_authenticated and not user.is_patient %}
+        <!-- Quick Action Dropdown -->
+        <div style="position: relative;">
+            <button type="button" class="btn btn-primary btn-sm" id="quickActionBtn" onclick="document.getElementById('quickActionDropdown').classList.toggle('active');">
+                <i class="bi bi-plus-lg"></i>
+                <span>Quick Actions</span>
+            </button>
+            <div id="quickActionDropdown" class="quick-dropdown" style="display: none; position: absolute; right: 0; top: 110%; width: 220px; background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); z-index: 1000; padding: 0.5rem 0;">
+                <a href="{% url 'patients:patient_create' %}" class="quick-drop-link"><i class="bi bi-person-plus text-primary"></i> Register Patient</a>
+                <a href="{% url 'appointments:appointment_create' %}" class="quick-drop-link"><i class="bi bi-calendar-plus text-success"></i> Book Appointment</a>
+                <a href="{% url 'clinical:emergency_create' %}" class="quick-drop-link"><i class="bi bi-shield-plus text-danger"></i> Emergency Triage</a>
+                <a href="{% url 'prescriptions:prescription_create' %}" class="quick-drop-link"><i class="bi bi-file-medical text-indigo"></i> Issue Prescription</a>
+                <a href="{% url 'billing:invoice_create' %}" class="quick-drop-link"><i class="bi bi-receipt-cutoff text-warning"></i> Create Invoice</a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Notification Bell -->
+        <a href="{% url 'notifications:notification_center' %}" class="header-action-btn" title="Notifications">
+            <i class="bi bi-bell"></i>
+            {% if UNREAD_NOTIFICATIONS_COUNT > 0 %}
+            <span class="action-badge-dot"></span>
+            {% endif %}
+        </a>
+
+        <!-- User Dropdown Profile -->
+        <div style="display: flex; align-items: center; gap: 0.75rem; border-left: 1px solid var(--border-color); padding-left: 1rem;">
+            <a href="{% url 'accounts:profile' %}" style="display: flex; align-items: center; gap: 0.6rem; text-decoration: none;">
+                <img src="{{ user.avatar_url }}" alt="{{ user.get_full_name }}" style="width: 36px; height: 36px; border-radius: var(--radius-full); object-fit: cover; border: 1px solid var(--border-color);">
+                <div style="display: flex; flex-direction: column; line-height: 1.2;">
+                    <span style="font-size: 0.85rem; font-weight: 700; color: var(--slate-900);">{{ user.get_full_name|default:user.username }}</span>
+                    <span style="font-size: 0.72rem; color: var(--slate-500);">{{ user.get_role_display }}</span>
+                </div>
+            </a>
+        </div>
+    </div>
+</header>
+
+<style>
+.quick-drop-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 1rem;
+    font-size: 0.85rem;
+    color: var(--slate-700);
+    text-decoration: none;
+    transition: background var(--transition-fast);
+}
+.quick-drop-link:hover {
+    background-color: var(--slate-100);
+    color: var(--slate-900);
+}
+.quick-dropdown.active {
+    display: block !important;
+}
+</style>

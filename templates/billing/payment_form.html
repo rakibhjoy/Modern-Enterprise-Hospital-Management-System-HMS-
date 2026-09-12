@@ -1,0 +1,69 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Record Payment - {{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Record Patient Payment</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'billing:invoice_list' %}">Billing</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Payment</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 650px; margin: 0 auto;">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-credit-card-fill text-success"></i> Payment Transaction Receipt</div>
+    </div>
+    <div class="card-body">
+        <div style="background: var(--slate-50); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem;">
+            <div><strong>Invoice:</strong> {{ invoice.invoice_number }}</div>
+            <div><strong>Patient:</strong> {{ invoice.patient.full_name }} (MRN: <code>{{ invoice.patient.mrn }}</code>)</div>
+            <div><strong>Total Invoice:</strong> ${{ invoice.total_amount|floatformat:2 }}</div>
+            <div><strong>Already Paid:</strong> ${{ invoice.paid_amount|floatformat:2 }}</div>
+            <div style="font-size: 1.15rem; font-weight: 800; color: var(--danger); margin-top: 0.5rem; border-top: 1px solid var(--border-light); padding-top: 0.5rem;">
+                Current Outstanding Balance: ${{ invoice.balance_due|floatformat:2 }}
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label">Payment Amount ($) *</label>
+                {{ form.amount }}
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Payment Method *</label>
+                        {{ form.payment_method }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Transaction Ref / Cheque #</label>
+                        {{ form.transaction_reference }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Cashier Remarks / Notes</label>
+                {{ form.notes }}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <a href="{% url 'billing:invoice_detail' invoice.invoice_number %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                <button type="submit" class="btn btn-success btn-lg"><i class="bi bi-cash-stack"></i> Process Payment & Issue Receipt</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}System Audit Logs{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Clinical & System Audit Trail</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Audit Logs</span>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom: 1.25rem;">
+    <div class="card-body" style="padding: 1rem 1.25rem;">
+        <form method="GET" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <div style="width: 220px;">
+                <select name="action" class="form-select" onchange="this.form.submit();">
+                    <option value="">All Action Types</option>
+                    {% for a_val, a_label in action_choices %}
+                    <option value="{{ a_val }}" {% if action_filter == a_val %}selected{% endif %}>{{ a_label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+                <input type="text" name="module" class="form-control" placeholder="Filter by module (e.g. Patients, Billing, Clinical)..." value="{{ module_filter }}">
+            </div>
+            <button type="submit" class="btn btn-secondary"><i class="bi bi-filter"></i> Filter</button>
+            {% if action_filter or module_filter %}
+            <a href="{% url 'core:audit_logs' %}" class="btn btn-secondary" style="padding: 0.6rem 0.8rem;"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Module</th>
+                        <th>Object / Target</th>
+                        <th>IP Address</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td><code style="font-size: 0.78rem;">{{ log.timestamp|date:"Y-m-d H:i:s" }}</code></td>
+                        <td>
+                            <strong>{{ log.user.get_full_name|default:log.user.username|default:'System' }}</strong>
+                            <div style="font-size: 0.72rem; color: var(--slate-500);">{{ log.user.get_role_display|default:'System' }}</div>
+                        </td>
+                        <td><span class="badge badge-primary">{{ log.get_action_display }}</span></td>
+                        <td><strong>{{ log.module }}</strong></td>
+                        <td><code style="font-size: 0.8rem;">{{ log.object_repr|truncatechars:35 }}</code></td>
+                        <td><code style="font-size: 0.78rem;">{{ log.ip_address|default:'127.0.0.1' }}</code></td>
+                        <td style="font-size: 0.82rem; color: var(--slate-600);">{{ log.details|default:'-' }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" style="text-align: center; color: var(--slate-400); padding: 3rem;">No audit logs recorded matching this filter.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

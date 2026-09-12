@@ -1,0 +1,72 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Order Diagnostic Laboratory Tests{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Order Diagnostic Laboratory Tests</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'laboratory:lab_order_list' %}">Laboratory</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>New Requisition</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 900px; margin: 0 auto;">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-eyedropper text-primary"></i> Diagnostic Requisition Details</div>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Patient *</label>
+                        {{ form.patient }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Ordering Doctor *</label>
+                        {{ form.doctor }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Clinical Indication / Suspect Diagnosis</label>
+                {{ form.clinical_notes }}
+            </div>
+
+            <!-- Available Tests Checklist -->
+            <div style="margin-top: 1.5rem; margin-bottom: 1rem;">
+                <label class="form-label" style="font-size: 0.95rem; font-weight: 800; color: var(--slate-900);">
+                    Select Tests to Order *
+                </label>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; background: var(--slate-50); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); max-height: 280px; overflow-y: auto;">
+                    {% for test in all_tests %}
+                    <label style="display: flex; align-items: flex-start; gap: 0.65rem; background: #ffffff; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); cursor: pointer;">
+                        <input type="checkbox" name="test_ids" value="{{ test.id }}" class="form-check-input" style="margin-top: 0.2rem;">
+                        <div>
+                            <strong style="font-size: 0.85rem; color: var(--slate-900);">{{ test.name }}</strong>
+                            <div style="font-size: 0.72rem; color: var(--slate-500);">{{ test.category.name }} • ${{ test.price }}</div>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <a href="{% url 'laboratory:lab_order_list' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2-circle"></i> Create Lab Order</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

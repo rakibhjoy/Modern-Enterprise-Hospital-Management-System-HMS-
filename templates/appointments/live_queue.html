@@ -1,0 +1,124 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Live Patient Consultation Queue{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Live Patient Queue & Calling Display</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Live Queue</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <form method="GET" style="display: flex; gap: 0.5rem;">
+            <select name="doctor_id" class="form-select" onchange="this.form.submit();">
+                <option value="">All Doctors / Clinics</option>
+                {% for doc in doctors %}
+                <option value="{{ doc.id }}" {% if doctor_filter == doc.id|stringformat:"i" %}selected{% endif %}>{{ doc.full_name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<!-- Big Screen Queue Display Grid -->
+<div class="form-row" style="margin-bottom: 2rem;">
+    <!-- Active In-Consultation Box -->
+    <div class="form-col" style="flex: 1;">
+        <div class="card" style="background: linear-gradient(135deg, #0c4a6e, #0369a1); color: #ffffff; text-align: center; padding: 2rem 1.5rem; border: none; box-shadow: var(--shadow-lg);">
+            <div style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; margin-bottom: 0.5rem;">
+                <i class="bi bi-person-fill-check"></i> Now In Consultation
+            </div>
+            {% if current_consulting %}
+            <div style="font-size: 4.5rem; font-weight: 800; line-height: 1; font-family: var(--font-mono); margin-bottom: 0.5rem;">
+                #{{ current_consulting.token_number }}
+            </div>
+            <div style="font-size: 1.35rem; font-weight: 700; margin-bottom: 0.25rem;">
+                {{ current_consulting.appointment.patient.full_name }}
+            </div>
+            <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 1.5rem;">
+                Consulting with {{ current_consulting.doctor.full_name }}
+            </div>
+            <a href="{% url 'appointments:queue_call_next' current_consulting.id 'COMPLETED' %}" class="btn btn-success">
+                <i class="bi bi-check2-circle"></i> Mark Consult Completed
+            </a>
+            {% else %}
+            <div style="font-size: 3rem; font-weight: 800; opacity: 0.5; margin: 1.5rem 0;">--</div>
+            <div style="opacity: 0.8;">No consultation currently active</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Currently Called Patient -->
+    <div class="form-col" style="flex: 1;">
+        <div class="card" style="background: linear-gradient(135deg, #78350f, #b45309); color: #ffffff; text-align: center; padding: 2rem 1.5rem; border: none; box-shadow: var(--shadow-lg);">
+            <div style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; margin-bottom: 0.5rem;">
+                <i class="bi bi-bell-fill"></i> Currently Calling Patient
+            </div>
+            {% if called_patient %}
+            <div style="font-size: 4.5rem; font-weight: 800; line-height: 1; font-family: var(--font-mono); margin-bottom: 0.5rem;">
+                #{{ called_patient.token_number }}
+            </div>
+            <div style="font-size: 1.35rem; font-weight: 700; margin-bottom: 0.25rem;">
+                {{ called_patient.appointment.patient.full_name }}
+            </div>
+            <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 1.5rem;">
+                Please proceed to Chamber Room {{ called_patient.doctor.assigned_room.room_number|default:'101' }}
+            </div>
+            <div style="display: flex; gap: 0.5rem; justify-content: center;">
+                <a href="{% url 'appointments:queue_call_next' called_patient.id 'IN_CONSULTATION' %}" class="btn btn-primary">
+                    <i class="bi bi-arrow-right-circle"></i> Start Consultation
+                </a>
+            </div>
+            {% else %}
+            <div style="font-size: 3rem; font-weight: 800; opacity: 0.5; margin: 1.5rem 0;">--</div>
+            <div style="opacity: 0.8;">No patient currently being called</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Waiting Patients Table -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-people text-primary"></i> Patients Waiting for Consultation ({{ waiting_patients.count }})</div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Token Number</th>
+                        <th>Patient Name</th>
+                        <th>MRN</th>
+                        <th>Doctor / Specialty</th>
+                        <th>Appointment Time</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in waiting_patients %}
+                    <tr>
+                        <td><span class="badge badge-primary" style="font-size: 1rem; padding: 0.35rem 0.75rem;">#{{ q.token_number }}</span></td>
+                        <td><strong>{{ q.appointment.patient.full_name }}</strong></td>
+                        <td><code>{{ q.appointment.patient.mrn }}</code></td>
+                        <td>{{ q.doctor.full_name }}</td>
+                        <td>{{ q.appointment.appointment_time|time:"H:i" }}</td>
+                        <td style="text-align: right;">
+                            <a href="{% url 'appointments:queue_call_next' q.id 'CALLED' %}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-megaphone-fill"></i> Call Patient
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" style="text-align: center; color: var(--slate-400); padding: 3rem;">No patients waiting in queue.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

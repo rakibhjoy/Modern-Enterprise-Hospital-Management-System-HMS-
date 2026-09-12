@@ -1,0 +1,127 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>{{ title }}</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'pharmacy:medicine_list' %}">Pharmacy</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Medication Form</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 850px; margin: 0 auto;">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-capsule text-primary"></i> Pharmaceutical Item Details</div>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Brand / Trade Name *</label>
+                        {{ form.name }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Generic Active Ingredient *</label>
+                        {{ form.generic_name }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Therapeutic Category</label>
+                        {{ form.category }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Dosage Form</label>
+                        {{ form.dosage_form }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Strength</label>
+                        {{ form.strength }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Batch Lot Number *</label>
+                        {{ form.batch_number }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Expiry Date *</label>
+                        {{ form.expiry_date }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Manufacturer</label>
+                        {{ form.manufacturer }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Purchase / Cost Price ($)</label>
+                        {{ form.purchase_price }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Selling / Retail Price ($) *</label>
+                        {{ form.selling_price }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Current Stock Quantity *</label>
+                        {{ form.stock_quantity }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Minimum Alert Threshold</label>
+                        {{ form.minimum_stock_level }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Shelf / Bin Location</label>
+                        {{ form.shelf_location }}
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <a href="{% url 'pharmacy:medicine_list' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2-circle"></i> Save Medication</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

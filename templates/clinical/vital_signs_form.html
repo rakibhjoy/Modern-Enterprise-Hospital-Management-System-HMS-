@@ -1,0 +1,114 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Record Vital Signs{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Record Patient Vital Signs</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Vitals Entry</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-heart-pulse-fill text-danger"></i> Clinical Biometrics & Vitals</div>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label">Patient *</label>
+                {{ form.patient }}
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Systolic BP (mmHg)</label>
+                        {{ form.systolic_bp }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Diastolic BP (mmHg)</label>
+                        {{ form.diastolic_bp }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Heart Rate (BPM)</label>
+                        {{ form.heart_rate }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Oxygen Saturation SpO2 (%)</label>
+                        {{ form.oxygen_saturation }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Temperature (°C)</label>
+                        {{ form.temperature }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Height (cm)</label>
+                        {{ form.height_cm }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Weight (kg)</label>
+                        {{ form.weight_kg }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Calculated BMI</label>
+                        <input type="text" id="id_bmi" class="form-control" placeholder="Auto-calculated" readonly style="background: var(--slate-100); font-weight: 700;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Blood Glucose (mg/dL)</label>
+                        {{ form.blood_glucose }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Pain Scale (0-10)</label>
+                        {{ form.pain_scale }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Clinical Notes</label>
+                {{ form.clinical_notes }}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <a href="{% url 'core:dashboard' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2"></i> Save Vital Signs</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

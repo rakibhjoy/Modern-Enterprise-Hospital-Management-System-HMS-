@@ -1,0 +1,74 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Emergency & Trauma Triage Board{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Emergency & Trauma Department</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Emergency Triage</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'clinical:emergency_create' %}" class="btn btn-danger">
+            <i class="bi bi-shield-plus"></i> Rapid Emergency Intake
+        </a>
+    </div>
+</div>
+
+<!-- Triage Category Legend -->
+<div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+    <span class="triage-badge triage-red">🔴 Level 1: Red (Immediate)</span>
+    <span class="triage-badge triage-orange">🟠 Level 2: Orange (&lt; 15 min)</span>
+    <span class="triage-badge triage-yellow">🟡 Level 3: Yellow (&lt; 30 min)</span>
+    <span class="triage-badge triage-green">🟢 Level 4: Green (&lt; 60 min)</span>
+    <span class="triage-badge triage-blue">🔵 Level 5: Blue (&lt; 120 min)</span>
+</div>
+
+<!-- Emergency Cases Table -->
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>ER Case #</th>
+                        <th>Triage Level</th>
+                        <th>Patient Name</th>
+                        <th>Arrival Time</th>
+                        <th>Chief Complaint</th>
+                        <th>Rapid Vitals</th>
+                        <th>Assigned Physician</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for er in emergency_cases %}
+                    <tr>
+                        <td><strong style="color: var(--danger);">{{ er.triage_number }}</strong></td>
+                        <td><span class="triage-badge {{ er.badge_class }}">{{ er.triage_level }}</span></td>
+                        <td>
+                            <a href="{% url 'patients:patient_detail' er.patient.mrn %}" style="font-weight: 700;">{{ er.patient.full_name }}</a>
+                            <div style="font-size: 0.72rem; color: var(--slate-500);">MRN: {{ er.patient.mrn }} ({{ er.patient.age }}y, {{ er.patient.gender }})</div>
+                        </td>
+                        <td>
+                            <strong>{{ er.arrival_time|time:"H:i" }}</strong>
+                            <div style="font-size: 0.72rem; color: var(--slate-500);">{{ er.arrival_time|timesince }} ago</div>
+                        </td>
+                        <td>{{ er.chief_complaint }}</td>
+                        <td><code>{{ er.rapid_vitals_summary|default:'Pending' }}</code></td>
+                        <td>{{ er.assigned_doctor.full_name|default:'ER Attending' }}</td>
+                        <td><span class="badge badge-primary">{{ er.get_status_display }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" style="text-align: center; color: var(--slate-400); padding: 3rem;">No active emergency cases.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

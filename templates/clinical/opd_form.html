@@ -1,0 +1,114 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Outpatient Clinical Consultation{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Outpatient (OPD) Consultation Note</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'clinical:opd_list' %}">OPD</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>New Consultation</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 900px; margin: 0 auto;">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-clipboard2-pulse-fill text-primary"></i> Clinical Encounter Documentation</div>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Patient *</label>
+                        {{ form.patient }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Attending Doctor *</label>
+                        {{ form.doctor }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Chief Complaint *</label>
+                {{ form.chief_complaint }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Reported Symptoms & Onset</label>
+                {{ form.symptoms }}
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Physical & Systemic Examination</label>
+                        {{ form.physical_examination }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Relevant Medical History Notes</label>
+                        {{ form.medical_history_notes }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col" style="flex: 2;">
+                    <div class="form-group">
+                        <label class="form-label">Primary Clinical Diagnosis *</label>
+                        {{ form.diagnosis_primary }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">ICD-10 Diagnostic Code</label>
+                        {{ form.icd10_code }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Secondary / Differential Diagnoses</label>
+                {{ form.secondary_diagnosis }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Treatment Plan & Clinical Management</label>
+                {{ form.treatment_plan }}
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Private Doctor Clinical Notes</label>
+                        {{ form.doctor_notes }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Scheduled Follow-up Date</label>
+                        {{ form.follow_up_date }}
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <a href="{% url 'clinical:opd_list' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2-circle"></i> Finalize Consultation</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

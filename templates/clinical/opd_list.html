@@ -1,0 +1,83 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Outpatient Consultations (OPD){% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Outpatient (OPD) Consultations</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>OPD Notes</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'clinical:opd_create' %}" class="btn btn-primary">
+            <i class="bi bi-file-earmark-plus"></i> New Consultation Note
+        </a>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 1.25rem;">
+    <div class="card-body" style="padding: 1rem 1.25rem;">
+        <form method="GET" style="display: flex; gap: 1rem; align-items: center;">
+            <div style="flex: 1;">
+                <input type="text" name="q" class="form-control" placeholder="Search by consultation #, patient name, diagnosis, ICD-10..." value="{{ search_query }}">
+            </div>
+            <button type="submit" class="btn btn-secondary"><i class="bi bi-search"></i> Search</button>
+            {% if search_query %}
+            <a href="{% url 'clinical:opd_list' %}" class="btn btn-secondary" style="padding: 0.6rem 0.8rem;"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Consultation #</th>
+                        <th>Date & Time</th>
+                        <th>Patient</th>
+                        <th>Attending Doctor</th>
+                        <th>Primary Diagnosis</th>
+                        <th>ICD-10</th>
+                        <th>Follow-up</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for opd in page_obj %}
+                    <tr>
+                        <td><strong style="color: var(--primary-700);">{{ opd.consultation_number }}</strong></td>
+                        <td>{{ opd.consultation_date|date:"M d, Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'patients:patient_detail' opd.patient.mrn %}" style="font-weight: 700;">{{ opd.patient.full_name }}</a>
+                            <div style="font-size: 0.72rem; color: var(--slate-500);">MRN: {{ opd.patient.mrn }}</div>
+                        </td>
+                        <td>{{ opd.doctor.full_name }}</td>
+                        <td><strong>{{ opd.diagnosis_primary }}</strong></td>
+                        <td><code>{{ opd.icd10_code|default:'-' }}</code></td>
+                        <td>{{ opd.follow_up_date|date:"M d, Y"|default:'None' }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" style="text-align: center; color: var(--slate-400); padding: 3rem;">No outpatient consultation notes found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    {% if page_obj.has_other_pages %}
+    <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.82rem; color: var(--slate-500);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div style="display: flex; gap: 0.35rem;">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm btn-secondary">Prev</a>{% endif %}
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="btn btn-sm btn-secondary">Next</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

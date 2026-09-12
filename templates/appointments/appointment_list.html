@@ -1,0 +1,127 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Appointments Schedule{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Appointment Schedule & Bookings</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Appointments</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'appointments:live_queue' %}" class="btn btn-secondary">
+            <i class="bi bi-clock-history"></i> Live Queue Board
+        </a>
+        <a href="{% url 'appointments:appointment_create' %}" class="btn btn-primary">
+            <i class="bi bi-calendar-plus"></i> Book Appointment
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom: 1.25rem;">
+    <div class="card-body" style="padding: 1rem 1.25rem;">
+        <form method="GET" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 220px;">
+                <input type="text" name="q" class="form-control" placeholder="Search by appointment #, patient name, MRN..." value="{{ search_query }}">
+            </div>
+            <div style="width: 170px;">
+                <input type="date" name="date" class="form-control" value="{{ date_filter }}" onchange="this.form.submit();">
+            </div>
+            <div style="width: 180px;">
+                <select name="status" class="form-select" onchange="this.form.submit();">
+                    <option value="">All Statuses</option>
+                    {% for st_val, st_lbl in statuses %}
+                    <option value="{{ st_val }}" {% if status_filter == st_val %}selected{% endif %}>{{ st_lbl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary"><i class="bi bi-search"></i> Filter</button>
+            {% if search_query or date_filter or status_filter or doctor_filter %}
+            <a href="{% url 'appointments:appointment_list' %}" class="btn btn-secondary" style="padding: 0.6rem 0.8rem;" title="Clear"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Appointment #</th>
+                        <th>Token</th>
+                        <th>Date & Time</th>
+                        <th>Patient</th>
+                        <th>Doctor & Specialty</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for apt in page_obj %}
+                    <tr>
+                        <td><strong style="color: var(--primary-700);">{{ apt.appointment_number }}</strong></td>
+                        <td><span class="badge badge-primary" style="font-size: 0.85rem;">#{{ apt.token_number }}</span></td>
+                        <td>
+                            <strong>{{ apt.appointment_date|date:"M d, Y" }}</strong>
+                            <div style="font-size: 0.75rem; color: var(--slate-500);">{{ apt.appointment_time|time:"H:i" }}</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'patients:patient_detail' apt.patient.mrn %}" style="font-weight: 700;">{{ apt.patient.full_name }}</a>
+                            <div style="font-size: 0.72rem; color: var(--slate-500);">MRN: {{ apt.patient.mrn }}</div>
+                        </td>
+                        <td>
+                            <strong>{{ apt.doctor.full_name }}</strong>
+                            <div style="font-size: 0.72rem; color: var(--slate-500);">{{ apt.doctor.get_specialization_display }}</div>
+                        </td>
+                        <td><span class="badge {{ apt.status_badge }}">{{ apt.get_status_display }}</span></td>
+                        <td>
+                            {% if apt.priority == 'EMERGENCY' %}
+                            <span class="badge badge-danger">Emergency</span>
+                            {% elif apt.priority == 'URGENT' %}
+                            <span class="badge badge-warning">Urgent</span>
+                            {% else %}
+                            <span class="badge badge-secondary">Normal</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; gap: 0.35rem; justify-content: flex-end;">
+                                {% if apt.status == 'CONFIRMED' %}
+                                <a href="{% url 'appointments:appointment_checkin' apt.id %}" class="btn btn-sm btn-success" title="Check-in Patient">
+                                    <i class="bi bi-check-lg"></i>
+                                </a>
+                                {% endif %}
+                                {% if apt.status != 'CANCELLED' and apt.status != 'COMPLETED' %}
+                                <a href="{% url 'appointments:appointment_cancel' apt.id %}" class="btn btn-sm btn-secondary" onclick="return confirm('Cancel appointment?');" title="Cancel">
+                                    <i class="bi bi-x-circle"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" style="text-align: center; color: var(--slate-400); padding: 3rem;">No appointments found matching this filter.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    {% if page_obj.has_other_pages %}
+    <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.82rem; color: var(--slate-500);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div style="display: flex; gap: 0.35rem;">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm btn-secondary">Prev</a>{% endif %}
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="btn btn-sm btn-secondary">Next</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

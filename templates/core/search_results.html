@@ -1,0 +1,132 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Search Results for "{{ q }}"{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Global Hospital Search</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Search Results for "{{ q }}"</span>
+        </div>
+    </div>
+</div>
+
+{% if not q %}
+<div class="card" style="text-align: center; padding: 3rem;">
+    <i class="bi bi-search" style="font-size: 2.5rem; color: var(--slate-300); display: block; margin-bottom: 1rem;"></i>
+    <p style="color: var(--slate-500);">Enter a search query above to locate patients, doctors, lab tests, medicines, or invoices.</p>
+</div>
+{% else %}
+
+<!-- Patients Search Results -->
+{% if patients %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-people-fill text-primary"></i> Patients Matching "{{ q }}" ({{ patients|length }})</div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>MRN</th>
+                    <th>Patient Name</th>
+                    <th>Gender & Age</th>
+                    <th>Phone</th>
+                    <th>Blood Group</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in patients %}
+                <tr>
+                    <td><strong style="color: var(--primary-700);">{{ p.mrn }}</strong></td>
+                    <td><a href="{% url 'patients:patient_detail' p.mrn %}" style="font-weight: 700;">{{ p.full_name }}</a></td>
+                    <td>{{ p.get_gender_display }}, {{ p.age }} yrs</td>
+                    <td>{{ p.phone }}</td>
+                    <td><span class="badge badge-primary">{{ p.get_blood_group_display }}</span></td>
+                    <td style="text-align: right;">
+                        <a href="{% url 'patients:patient_detail' p.mrn %}" class="btn btn-sm btn-primary">Open Profile</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Doctors Search Results -->
+{% if doctors %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-heart-pulse-fill text-indigo"></i> Doctors Matching "{{ q }}" ({{ doctors|length }})</div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Doctor Name</th>
+                    <th>Specialization</th>
+                    <th>Department</th>
+                    <th>Fee</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in doctors %}
+                <tr>
+                    <td><a href="{% url 'doctors:doctor_detail' d.id %}" style="font-weight: 700;">{{ d.full_name }}</a></td>
+                    <td>{{ d.get_specialization_display }}</td>
+                    <td>{{ d.department.name|default:'General' }}</td>
+                    <td>${{ d.consultation_fee }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Medicines Search Results -->
+{% if medicines %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-capsule-pill text-warning"></i> Medicines Matching "{{ q }}" ({{ medicines|length }})</div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Generic</th>
+                    <th>Stock</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in medicines %}
+                <tr>
+                    <td><strong>{{ m.name }}</strong> ({{ m.strength }})</td>
+                    <td>{{ m.generic_name }}</td>
+                    <td>{{ m.stock_quantity }} units</td>
+                    <td>${{ m.selling_price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if not patients and not doctors and not medicines and not tests and not invoices %}
+<div class="card" style="text-align: center; padding: 3rem;">
+    <i class="bi bi-emoji-neutral" style="font-size: 2.5rem; color: var(--slate-300); display: block; margin-bottom: 1rem;"></i>
+    <h3>No records found</h3>
+    <p style="color: var(--slate-500);">No patients, specialists, or medicines found matching "{{ q }}". Try a different query.</p>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}

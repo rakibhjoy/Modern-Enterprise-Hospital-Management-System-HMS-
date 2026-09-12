@@ -1,0 +1,122 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Dispense Medications / Pharmacy POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Dispense Prescription & Medications (POS)</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'pharmacy:medicine_list' %}">Pharmacy</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Dispense</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 900px; margin: 0 auto;">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-cart-check-fill text-primary"></i> Prescription Dispense Order</div>
+    </div>
+    <div class="card-body">
+        {% if prescription %}
+        <div style="background: var(--primary-50); border: 1px solid var(--primary-200); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.88rem;">
+            <strong>Linked Rx:</strong> {{ prescription.prescription_number }} | 
+            <strong>Patient:</strong> {{ prescription.patient.full_name }} (<code>{{ prescription.patient.mrn }}</code>) | 
+            <strong>Doctor:</strong> {{ prescription.doctor.full_name }}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Registered Patient</label>
+                        {{ form.patient }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Customer / Walk-in Name</label>
+                        {{ form.customer_name }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Payment Status</label>
+                        {{ form.payment_status }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medication Selection Rows -->
+            <div style="margin-top: 1.5rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--slate-900);">
+                    <i class="bi bi-box-seam text-indigo"></i> Select Inventory Medications to Dispense
+                </h3>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="addDispenseRowBtn">
+                    <i class="bi bi-plus-lg"></i> Add Medicine
+                </button>
+            </div>
+
+            <div id="dispenseRowsContainer">
+                <div class="dispense-row" style="display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 0.75rem; background: var(--slate-50); padding: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <div style="flex: 2;">
+                        <label class="form-label">Select Medication *</label>
+                        <select name="med_id[]" class="form-select" required>
+                            <option value="">-- Choose In-Stock Medicine --</option>
+                            {% for m in available_meds %}
+                            <option value="{{ m.id }}">{{ m.name }} ({{ m.strength }}) - Stock: {{ m.stock_quantity }} | ${{ m.selling_price }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div style="width: 120px;">
+                        <label class="form-label">Quantity *</label>
+                        <input type="number" name="med_qty[]" class="form-control" value="1" min="1" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1.5rem;">
+                <label class="form-label">Pharmacist Notes</label>
+                {{ form.notes }}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <a href="{% url 'pharmacy:medicine_list' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                <button type="submit" class="btn btn-success btn-lg"><i class="bi bi-check-circle-fill"></i> Complete Dispense & Deduct Stock</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('addDispenseRowBtn').addEventListener('click', function() {
+    const container = document.getElementById('dispenseRowsContainer');
+    const newRow = document.createElement('div');
+    newRow.className = 'dispense-row';
+    newRow.style.cssText = 'display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 0.75rem; background: var(--slate-50); padding: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);';
+    newRow.innerHTML = `
+        <div style="flex: 2;">
+            <label class="form-label">Select Medication *</label>
+            <select name="med_id[]" class="form-select" required>
+                <option value="">-- Choose In-Stock Medicine --</option>
+                {% for m in available_meds %}
+                <option value="{{ m.id }}">{{ m.name }} ({{ m.strength }}) - Stock: {{ m.stock_quantity }} | ${{ m.selling_price }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="width: 120px;">
+            <label class="form-label">Quantity *</label>
+            <input type="number" name="med_qty[]" class="form-control" value="1" min="1" required>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.dispense-row').remove();" style="height: 38px;">&times;</button>
+    `;
+    container.appendChild(newRow);
+});
+</script>
+{% endblock %}

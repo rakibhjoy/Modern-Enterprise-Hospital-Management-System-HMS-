@@ -1,0 +1,176 @@
+{% load static %}
+<aside class="app-sidebar">
+    <div class="sidebar-header">
+        <a href="{% url 'core:dashboard' %}" class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-hospital"></i>
+            </div>
+            <span>Apex HMS</span>
+        </a>
+    </div>
+
+    <div class="sidebar-content">
+        <!-- Main Navigation -->
+        <div class="sidebar-group">
+            <div class="sidebar-group-title">Main Portal</div>
+            <a href="{% url 'core:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Dashboard</span>
+            </a>
+            
+            {% if user.is_authenticated and not user.is_patient %}
+            <a href="{% url 'patients:patient_list' %}" class="nav-link {% if 'patients' in request.path %}active{% endif %}">
+                <i class="bi bi-people-fill"></i>
+                <span>Patients & EMR</span>
+            </a>
+            
+            <a href="{% url 'appointments:appointment_list' %}" class="nav-link {% if 'appointments' in request.path and not 'queue' in request.path %}active{% endif %}">
+                <i class="bi bi-calendar2-check-fill"></i>
+                <span>Appointments</span>
+            </a>
+
+            <a href="{% url 'appointments:live_queue' %}" class="nav-link {% if 'queue' in request.path %}active{% endif %}">
+                <i class="bi bi-clock-history"></i>
+                <span>Live Queue Board</span>
+            </a>
+            {% endif %}
+
+            {% if user.is_patient %}
+            <a href="{% url 'patients:my_profile' %}" class="nav-link">
+                <i class="bi bi-person-badge-fill"></i>
+                <span>My Medical Record</span>
+            </a>
+            <a href="{% url 'appointments:appointment_list' %}" class="nav-link">
+                <i class="bi bi-calendar2-check-fill"></i>
+                <span>My Appointments</span>
+            </a>
+            <a href="{% url 'prescriptions:prescription_list' %}" class="nav-link">
+                <i class="bi bi-capsule"></i>
+                <span>My Prescriptions</span>
+            </a>
+            <a href="{% url 'billing:invoice_list' %}" class="nav-link">
+                <i class="bi bi-receipt"></i>
+                <span>My Bills & Receipts</span>
+            </a>
+            {% endif %}
+        </div>
+
+        {% if user.is_authenticated and not user.is_patient %}
+        <!-- Clinical Workflows -->
+        <div class="sidebar-group">
+            <div class="sidebar-group-title">Clinical Care</div>
+            
+            {% if user.is_doctor or user.is_hospital_admin %}
+            <a href="{% url 'clinical:opd_list' %}" class="nav-link {% if 'opd' in request.path %}active{% endif %}">
+                <i class="bi bi-clipboard2-pulse-fill"></i>
+                <span>OPD Consultations</span>
+            </a>
+            {% endif %}
+
+            {% if user.is_clinical_staff or user.is_hospital_admin %}
+            <a href="{% url 'clinical:emergency_list' %}" class="nav-link {% if 'emergency' in request.path %}active{% endif %}">
+                <i class="bi bi-shield-fill-exclamation"></i>
+                <span>Emergency / Triage</span>
+            </a>
+
+            <a href="{% url 'departments:bed_grid' %}" class="nav-link {% if 'beds' in request.path or 'wards' in request.path %}active{% endif %}">
+                <i class="bi bi-hospital-fill"></i>
+                <span>Wards & Bed Layout</span>
+            </a>
+
+            <a href="{% url 'prescriptions:prescription_list' %}" class="nav-link {% if 'prescriptions' in request.path %}active{% endif %}">
+                <i class="bi bi-file-earmark-medical-fill"></i>
+                <span>Prescriptions (Rx)</span>
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Diagnostic & Pharmacy -->
+        <div class="sidebar-group">
+            <div class="sidebar-group-title">Pharmacy & Lab</div>
+            
+            <a href="{% url 'pharmacy:medicine_list' %}" class="nav-link {% if 'pharmacy' in request.path %}active{% endif %}">
+                <i class="bi bi-capsule-pill"></i>
+                <span>Pharmacy & Stock</span>
+            </a>
+
+            <a href="{% url 'laboratory:lab_order_list' %}" class="nav-link {% if 'laboratory' in request.path and not 'radiology' in request.path %}active{% endif %}">
+                <i class="bi bi-eyedropper"></i>
+                <span>Diagnostic Lab</span>
+            </a>
+
+            <a href="{% url 'laboratory:radiology_list' %}" class="nav-link {% if 'radiology' in request.path %}active{% endif %}">
+                <i class="bi bi-bounding-box"></i>
+                <span>Radiology & Scans</span>
+            </a>
+        </div>
+
+        <!-- Financial & Administration -->
+        <div class="sidebar-group">
+            <div class="sidebar-group-title">Finance & Staff</div>
+            
+            <a href="{% url 'billing:invoice_list' %}" class="nav-link {% if 'billing' in request.path %}active{% endif %}">
+                <i class="bi bi-credit-card-fill"></i>
+                <span>Billing & Invoices</span>
+            </a>
+
+            <a href="{% url 'doctors:doctor_list' %}" class="nav-link {% if 'doctors' in request.path %}active{% endif %}">
+                <i class="bi bi-heart-pulse-fill"></i>
+                <span>Doctors Directory</span>
+            </a>
+
+            <a href="{% url 'departments:department_list' %}" class="nav-link {% if 'departments' in request.path and not 'beds' in request.path %}active{% endif %}">
+                <i class="bi bi-diagram-3-fill"></i>
+                <span>Departments</span>
+            </a>
+
+            {% if user.is_hospital_admin or user.is_hr_staff %}
+            <a href="{% url 'staff:staff_list' %}" class="nav-link {% if 'staff' in request.path %}active{% endif %}">
+                <i class="bi bi-person-lines-fill"></i>
+                <span>Staff & HR</span>
+            </a>
+            {% endif %}
+
+            {% if user.is_hospital_admin or user.is_accountant %}
+            <a href="{% url 'reports:overview' %}" class="nav-link {% if 'reports' in request.path %}active{% endif %}">
+                <i class="bi bi-bar-chart-line-fill"></i>
+                <span>Reports & Analytics</span>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if user.is_super_admin %}
+        <!-- Super Admin Section -->
+        <div class="sidebar-group">
+            <div class="sidebar-group-title">System Governance</div>
+            <a href="{% url 'core:audit_logs' %}" class="nav-link {% if 'audit' in request.path %}active{% endif %}">
+                <i class="bi bi-journal-check"></i>
+                <span>Audit Logs</span>
+            </a>
+            <a href="{% url 'accounts:user_list' %}" class="nav-link {% if 'accounts/users' in request.path %}active{% endif %}">
+                <i class="bi bi-shield-lock-fill"></i>
+                <span>User Accounts</span>
+            </a>
+            <a href="{% url 'core:settings_view' %}" class="nav-link {% if 'settings' in request.path %}active{% endif %}">
+                <i class="bi bi-gear-wide-connected"></i>
+                <span>Hospital Settings</span>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar User Footer -->
+    <div class="sidebar-footer">
+        <div class="user-snippet">
+            <img src="{{ user.avatar_url }}" alt="{{ user.get_full_name }}" class="user-avatar">
+            <div class="user-info-text">
+                <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+                <div class="user-role-tag">{{ user.get_role_display }}</div>
+            </div>
+            <a href="{% url 'accounts:logout' %}" style="color: var(--slate-400); font-size: 1.15rem;" title="Sign Out">
+                <i class="bi bi-box-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</aside>

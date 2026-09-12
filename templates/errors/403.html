@@ -1,0 +1,16 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Access Denied (403){% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 4rem 1rem;">
+    <div style="font-size: 5rem; font-weight: 800; color: var(--danger); line-height: 1; margin-bottom: 1rem;">403</div>
+    <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--slate-800); margin-bottom: 0.75rem;">Access Restricted by RBAC Policy</h2>
+    <p style="color: var(--slate-500); max-width: 500px; margin: 0 auto 2rem auto;">
+        Your healthcare staff or patient account does not possess the clinical role permissions required to access this section.
+    </p>
+    <a href="{% url 'core:dashboard' %}" class="btn btn-primary">
+        <i class="bi bi-shield-lock"></i> Go to My Authorized Dashboard
+    </a>
+</div>
+{% endblock %}

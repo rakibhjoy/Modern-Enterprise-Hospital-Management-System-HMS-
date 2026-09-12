@@ -1,0 +1,74 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Request Radiology Scan{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Medical Imaging & Radiology Requisition</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'laboratory:radiology_list' %}">Radiology</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>New Scan</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-bounding-box text-primary"></i> Scan Requisition Form</div>
+    </div>
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Patient *</label>
+                        {{ form.patient }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Ordering Doctor *</label>
+                        {{ form.doctor }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Imaging Modality *</label>
+                        {{ form.scan_type }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Anatomical Region / Body Part *</label>
+                        {{ form.body_part }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Clinical Indication & Relevant History</label>
+                {{ form.clinical_indication }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Scan Image / DICOM Attachment (Optional)</label>
+                {{ form.image_file }}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <a href="{% url 'laboratory:radiology_list' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2-circle"></i> Submit Scan Requisition</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

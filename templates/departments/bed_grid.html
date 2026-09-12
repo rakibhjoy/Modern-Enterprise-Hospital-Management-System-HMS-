@@ -1,0 +1,158 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Wards & Visual Bed Layout{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Inpatient Wards & Visual Bed Layout</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Beds & Wards</span>
+        </div>
+    </div>
+</div>
+
+<!-- Bed Status KPI Summary Strip -->
+<div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 1.5rem;">
+    <div class="kpi-card" style="padding: 1rem;">
+        <div>
+            <div class="kpi-title">Total Beds</div>
+            <div class="kpi-value" style="font-size: 1.5rem;">{{ total_beds }}</div>
+        </div>
+        <div class="kpi-icon-box icon-blue" style="width: 38px; height: 38px; font-size: 1.1rem;"><i class="bi bi-hospital"></i></div>
+    </div>
+
+    <div class="kpi-card" style="padding: 1rem;">
+        <div>
+            <div class="kpi-title">Available</div>
+            <div class="kpi-value" style="font-size: 1.5rem; color: var(--success);">{{ available_beds }}</div>
+        </div>
+        <div class="kpi-icon-box icon-emerald" style="width: 38px; height: 38px; font-size: 1.1rem;"><i class="bi bi-check-circle"></i></div>
+    </div>
+
+    <div class="kpi-card" style="padding: 1rem;">
+        <div>
+            <div class="kpi-title">Occupied</div>
+            <div class="kpi-value" style="font-size: 1.5rem; color: var(--danger);">{{ occupied_beds }}</div>
+        </div>
+        <div class="kpi-icon-box icon-rose" style="width: 38px; height: 38px; font-size: 1.1rem;"><i class="bi bi-person-fill"></i></div>
+    </div>
+
+    <div class="kpi-card" style="padding: 1rem;">
+        <div>
+            <div class="kpi-title">Reserved</div>
+            <div class="kpi-value" style="font-size: 1.5rem; color: var(--warning);">{{ reserved_beds }}</div>
+        </div>
+        <div class="kpi-icon-box icon-amber" style="width: 38px; height: 38px; font-size: 1.1rem;"><i class="bi bi-bookmark-fill"></i></div>
+    </div>
+
+    <div class="kpi-card" style="padding: 1rem;">
+        <div>
+            <div class="kpi-title">Cleaning</div>
+            <div class="kpi-value" style="font-size: 1.5rem; color: var(--info);">{{ cleaning_beds }}</div>
+        </div>
+        <div class="kpi-icon-box icon-cyan" style="width: 38px; height: 38px; font-size: 1.1rem;"><i class="bi bi-stars"></i></div>
+    </div>
+
+    <div class="kpi-card" style="padding: 1rem;">
+        <div>
+            <div class="kpi-title">Maintenance</div>
+            <div class="kpi-value" style="font-size: 1.5rem; color: var(--slate-500);">{{ maintenance_beds }}</div>
+        </div>
+        <div class="kpi-icon-box icon-blue" style="width: 38px; height: 38px; font-size: 1.1rem;"><i class="bi bi-tools"></i></div>
+    </div>
+</div>
+
+<!-- Ward Navigation & Filter -->
+<div class="card" style="margin-bottom: 1.25rem;">
+    <div class="card-body" style="padding: 1rem 1.25rem;">
+        <form method="GET" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <div style="width: 260px;">
+                <select name="ward" class="form-select" onchange="this.form.submit();">
+                    <option value="">All Hospital Wards</option>
+                    {% for w in wards %}
+                    <option value="{{ w.id }}" {% if ward_filter == w.id|stringformat:"i" %}selected{% endif %}>{{ w.name }} ({{ w.get_ward_type_display }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="width: 200px;">
+                <select name="status" class="form-select" onchange="this.form.submit();">
+                    <option value="">All Bed Statuses</option>
+                    {% for s_val, s_lbl in bed_statuses %}
+                    <option value="{{ s_val }}" {% if status_filter == s_val %}selected{% endif %}>{{ s_lbl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary"><i class="bi bi-filter"></i> Apply Filter</button>
+            {% if ward_filter or status_filter %}
+            <a href="{% url 'departments:bed_grid' %}" class="btn btn-secondary" style="padding: 0.6rem 0.8rem;"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Visual Bed Grid Layout -->
+<div class="bed-grid">
+    {% for bed in beds %}
+    <div class="bed-card bed-{{ bed.status|lower }}" onclick="openBedModal('{{ bed.id }}', '{{ bed.bed_number }}', '{{ bed.ward.name }}', '{{ bed.status }}')">
+        <div class="bed-header">
+            <span class="bed-code">{{ bed.bed_number }}</span>
+            <span class="badge {{ bed.status_badge_class }}" style="font-size: 0.68rem;">{{ bed.get_status_display }}</span>
+        </div>
+        <div class="bed-type-text">
+            {{ bed.ward.name }} {% if bed.room %}• Room {{ bed.room.room_number }}{% endif %}
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; font-size: 0.78rem; color: var(--slate-500); border-top: 1px solid var(--border-light); padding-top: 0.5rem;">
+            <span>{{ bed.get_bed_type_display }}</span>
+            <strong>${{ bed.daily_rate }}/day</strong>
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column: 1 / -1; text-align: center; padding: 4rem; color: var(--slate-400);">
+        <i class="bi bi-hospital" style="font-size: 3rem; display: block; margin-bottom: 0.5rem;"></i>
+        No hospital beds match the selected filters.
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Bed Status Change Modal -->
+<div id="bedStatusModal" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 2000; align-items: center; justify-content: center;">
+    <div style="background: #ffffff; border-radius: var(--radius-md); max-width: 420px; width: 90%; padding: 1.75rem; box-shadow: var(--shadow-xl);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <h3 style="font-size: 1.15rem; font-weight: 800;" id="modalBedTitle">Bed Management</h3>
+            <button type="button" style="background: none; border: none; font-size: 1.25rem; cursor: pointer;" onclick="document.getElementById('bedStatusModal').style.display='none';">&times;</button>
+        </div>
+
+        <form id="bedStatusForm" method="POST">
+            {% csrf_token %}
+            <p style="font-size: 0.85rem; color: var(--slate-600); margin-bottom: 1rem;" id="modalBedWard"></p>
+            
+            <div class="form-group">
+                <label class="form-label">Update Bed Status</label>
+                <select name="status" class="form-select" id="modalBedStatusSelect">
+                    {% for s_val, s_lbl in bed_statuses %}
+                    <option value="{{ s_val }}">{{ s_lbl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('bedStatusModal').style.display='none';">Cancel</button>
+                <button type="submit" class="btn btn-primary">Update Status</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openBedModal(bedId, bedNumber, wardName, currentStatus) {
+    document.getElementById('modalBedTitle').innerText = 'Manage ' + bedNumber;
+    document.getElementById('modalBedWard').innerText = 'Ward: ' + wardName;
+    document.getElementById('modalBedStatusSelect').value = currentStatus;
+    document.getElementById('bedStatusForm').action = '/departments/beds/' + bedId + '/status/';
+    document.getElementById('bedStatusModal').style.display = 'flex';
+}
+</script>
+{% endblock %}

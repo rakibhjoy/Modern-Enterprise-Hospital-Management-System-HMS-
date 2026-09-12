@@ -1,0 +1,85 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Doctors & Medical Specialists{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Doctors & Clinical Specialists</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Specialists Directory</span>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body" style="padding: 1rem 1.25rem;">
+        <form method="GET" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 240px;">
+                <input type="text" name="q" class="form-control" placeholder="Search doctor by name, qualification, license..." value="{{ search_query }}">
+            </div>
+            <div style="width: 200px;">
+                <select name="specialization" class="form-select" onchange="this.form.submit();">
+                    <option value="">All Specializations</option>
+                    {% for sp_val, sp_lbl in specializations %}
+                    <option value="{{ sp_val }}" {% if spec_filter == sp_val %}selected{% endif %}>{{ sp_lbl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="width: 180px;">
+                <select name="department" class="form-select" onchange="this.form.submit();">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if dept_filter == dept.id|stringformat:"i" %}selected{% endif %}>{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary"><i class="bi bi-filter"></i> Filter</button>
+            {% if search_query or spec_filter or dept_filter %}
+            <a href="{% url 'doctors:doctor_list' %}" class="btn btn-secondary" style="padding: 0.6rem 0.8rem;"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Doctors Grid -->
+<div class="kpi-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+    {% for doc in doctors %}
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-body">
+            <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.25rem;">
+                <img src="{{ doc.user.avatar_url }}" alt="{{ doc.full_name }}" style="width: 60px; height: 60px; border-radius: var(--radius-full); object-fit: cover; border: 2px solid var(--primary-500);">
+                <div>
+                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--slate-900); margin-bottom: 0.2rem;">
+                        <a href="{% url 'doctors:doctor_detail' doc.id %}">{{ doc.full_name }}</a>
+                    </h3>
+                    <span class="badge badge-primary">{{ doc.get_specialization_display }}</span>
+                </div>
+            </div>
+
+            <div style="font-size: 0.85rem; color: var(--slate-600); border-top: 1px solid var(--border-light); padding-top: 0.85rem; margin-bottom: 1rem;">
+                <div style="margin-bottom: 0.4rem;"><strong>Qualification:</strong> {{ doc.qualification }}</div>
+                <div style="margin-bottom: 0.4rem;"><strong>Department:</strong> {{ doc.department.name|default:'General Clinic' }}</div>
+                <div style="margin-bottom: 0.4rem;"><strong>Experience:</strong> {{ doc.experience_years }} Years</div>
+                <div><strong>Consultation Fee:</strong> <span style="color: var(--primary-700); font-weight: 700;">${{ doc.consultation_fee }}</span></div>
+            </div>
+        </div>
+
+        <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center; background: var(--slate-50);">
+            <a href="{% url 'doctors:doctor_detail' doc.id %}" class="btn btn-sm btn-secondary">View Profile</a>
+            <a href="{% url 'appointments:appointment_create' %}?doctor_id={{ doc.id }}" class="btn btn-sm btn-primary">
+                <i class="bi bi-calendar-plus"></i> Book Visit
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column: 1 / -1; text-align: center; padding: 4rem; color: var(--slate-400);">
+        <i class="bi bi-person-x" style="font-size: 3rem; display: block; margin-bottom: 0.5rem;"></i>
+        No doctors found matching the selected criteria.
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

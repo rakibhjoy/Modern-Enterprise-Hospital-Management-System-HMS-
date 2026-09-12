@@ -1,0 +1,182 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Staff & Patient Portal | {{ HOSPITAL_NAME }}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        .login-layout {
+            display: flex;
+            min-height: 100vh;
+            background-color: #ffffff;
+        }
+        .login-banner {
+            flex: 1.2;
+            background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #0f172a 100%);
+            color: #ffffff;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .login-banner::after {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.25) 0%, rgba(0, 0, 0, 0) 70%);
+            border-radius: 50%;
+        }
+        .login-form-side {
+            flex: 1;
+            padding: 4rem 5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-width: 620px;
+        }
+        .demo-roles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-top: 1.25rem;
+        }
+        .demo-role-btn {
+            background-color: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-sm);
+            padding: 0.45rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--slate-700);
+            cursor: pointer;
+            text-align: center;
+            transition: all var(--transition-fast);
+        }
+        .demo-role-btn:hover {
+            background-color: var(--primary-50);
+            border-color: var(--primary-400);
+            color: var(--primary-700);
+        }
+        @media (max-width: 992px) {
+            .login-banner { display: none; }
+            .login-form-side { padding: 2rem; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-layout">
+        <!-- Left Visual Banner -->
+        <div class="login-banner">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 2rem;">
+                    <div class="brand-icon" style="width: 44px; height: 44px; font-size: 1.4rem;">
+                        <i class="bi bi-hospital"></i>
+                    </div>
+                    <span style="font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em;">Apex International</span>
+                </div>
+                <h1 style="font-size: 2.75rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.25rem; letter-spacing: -0.03em;">
+                    Next-Generation Hospital & Clinical Operations
+                </h1>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 1.1rem; line-height: 1.6; max-width: 480px;">
+                    Unified Electronic Medical Records, Outpatient Workbench, Inpatient Bed Management, Automated Pharmacy & Diagnostic Laboratory.
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.15); padding-top: 2rem;">
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: 800;">100%</div>
+                    <div style="font-size: 0.8rem; color: rgba(255, 255, 255, 0.7);">HIPAA & RBAC Compliant</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: 800;">24/7</div>
+                    <div style="font-size: 0.8rem; color: rgba(255, 255, 255, 0.7);">Emergency Triage</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: 800;">Real-time</div>
+                    <div style="font-size: 0.8rem; color: rgba(255, 255, 255, 0.7);">Clinical Diagnostics</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Login Form -->
+        <div class="login-form-side">
+            <div style="margin-bottom: 2rem;">
+                <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--slate-900); margin-bottom: 0.35rem; letter-spacing: -0.02em;">
+                    Sign in to your account
+                </h2>
+                <p style="color: var(--slate-500); font-size: 0.9rem;">
+                    Access your authorized clinical, administrative, or patient dashboard.
+                </p>
+            </div>
+
+            {% include 'layouts/messages.html' %}
+
+            <form method="POST" action="{% url 'accounts:login' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label" for="id_username">Username or Email Address</label>
+                    <div style="position: relative;">
+                        {{ form.username }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                        <label class="form-label" for="id_password" style="margin-bottom: 0;">Password</label>
+                    </div>
+                    <div style="position: relative;">
+                        {{ form.password }}
+                    </div>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--slate-600); cursor: pointer;">
+                        {{ form.remember_me }}
+                        <span>Remember session for 14 days</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-bottom: 1.25rem;">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In to Portal
+                </button>
+
+                <div style="text-align: center; font-size: 0.88rem; color: var(--slate-600);">
+                    New patient? <a href="{% url 'accounts:register' %}" style="font-weight: 700;">Create Patient Account</a>
+                </div>
+            </form>
+
+            <!-- Quick Demo Role Switcher -->
+            <div style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+                <div style="font-size: 0.78rem; font-weight: 700; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.4rem;">
+                    <i class="bi bi-lightning-charge-fill text-warning"></i> Demo Quick Login Credentials
+                </div>
+                <div class="demo-roles-grid">
+                    <button type="button" class="demo-role-btn" onclick="fillDemo('admin', 'admin123')">👑 Super Admin</button>
+                    <button type="button" class="demo-role-btn" onclick="fillDemo('dr.sarah', 'doctor123')">🩺 Cardiologist</button>
+                    <button type="button" class="demo-role-btn" onclick="fillDemo('dr.james', 'doctor123')">🧠 Neurologist</button>
+                    <button type="button" class="demo-role-btn" onclick="fillDemo('nurse.clara', 'nurse123')">💉 Ward Nurse</button>
+                    <button type="button" class="demo-role-btn" onclick="fillDemo('reception', 'reception123')">📋 Receptionist</button>
+                    <button type="button" class="demo-role-btn" onclick="fillDemo('pharmacist', 'pharm123')">💊 Pharmacist</button>
+                    <button type="button" class="demo-role-btn" onclick="fillDemo('labtech', 'lab123')">🔬 Lab Tech</button>
+                    <button type="button" class="demo-role-btn" onclick="fillDemo('accountant', 'account123')">💳 Accountant</button>
+                    <button type="button" class="demo-role-btn" onclick="fillDemo('patient.john', 'patient123')">🧑 Patient Portal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function fillDemo(username, password) {
+            document.getElementById('id_username').value = username;
+            document.getElementById('id_password').value = password;
+        }
+    </script>
+</body>
+</html>

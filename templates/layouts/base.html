@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard{% endblock %} | {{ HOSPITAL_NAME }}</title>
+    <meta name="description" content="Production-ready Hospital Management System for clinical operations, EMR, pharmacy, laboratory, and patient administration.">
+    
+    <!-- Design System CSS -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    
+    <!-- Chart.js for Interactive Visual Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Sidebar Navigation -->
+        {% include 'layouts/sidebar.html' %}
+
+        <!-- Main Application Area -->
+        <div class="app-main">
+            <!-- Header Bar -->
+            {% include 'layouts/navbar.html' %}
+
+            <!-- Page Body -->
+            <main class="page-content">
+                <!-- System Alerts / Notifications -->
+                {% include 'layouts/messages.html' %}
+
+                <!-- Main Content Block -->
+                {% block content %}{% endblock %}
+            </main>
+
+            <!-- Footer -->
+            {% include 'layouts/footer.html' %}
+        </div>
+    </div>
+
+    <!-- Core Interactive Scripts -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

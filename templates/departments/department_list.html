@@ -1,0 +1,49 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Clinical Departments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Clinical & Specialty Departments</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Departments</span>
+        </div>
+    </div>
+</div>
+
+<div class="kpi-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+    {% for dept in departments %}
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-body">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem;">
+                <div class="brand-icon" style="width: 48px; height: 48px; font-size: 1.5rem; background: linear-gradient(135deg, var(--primary-500), var(--primary-700));">
+                    <i class="bi {{ dept.icon|default:'bi-hospital' }}"></i>
+                </div>
+                <span class="badge badge-primary">{{ dept.code }}</span>
+            </div>
+
+            <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--slate-900); margin-bottom: 0.35rem;">
+                <a href="{% url 'departments:department_detail' dept.code %}">{{ dept.name }}</a>
+            </h3>
+            
+            <p style="font-size: 0.85rem; color: var(--slate-600); margin-bottom: 1.25rem; min-height: 40px;">
+                {{ dept.description|default:'Specialized clinical department providing comprehensive diagnostic and inpatient care.'|truncatechars:90 }}
+            </p>
+
+            <div style="border-top: 1px solid var(--border-light); padding-top: 0.75rem; display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--slate-500);">
+                <span><i class="bi bi-person-badge"></i> {{ dept.doctor_count }} Specialists</span>
+                <span><i class="bi bi-door-closed"></i> Floor: {{ dept.floor|default:'1st Floor' }}</span>
+            </div>
+        </div>
+        <div class="card-footer" style="padding: 0.65rem 1.25rem; background: var(--slate-50); text-align: right;">
+            <a href="{% url 'departments:department_detail' dept.code %}" class="btn btn-sm btn-outline-primary">
+                View Department <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

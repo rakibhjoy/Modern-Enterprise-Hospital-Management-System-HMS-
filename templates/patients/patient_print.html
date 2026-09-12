@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Patient Medical Record - {{ patient.mrn }}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #0f172a;
+            padding: 2rem;
+            font-family: var(--font-main);
+        }
+        .print-container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+        .hospital-header {
+            border-bottom: 2px solid var(--primary-600);
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .section-header {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary-800);
+            border-bottom: 1px solid var(--slate-300);
+            padding-bottom: 0.35rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body onload="window.print()">
+    <div class="print-container">
+        <!-- Hospital Branding Header -->
+        <div class="hospital-header">
+            <div>
+                <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--primary-700); margin-bottom: 0.25rem;">
+                    {{ HOSPITAL_NAME }}
+                </h1>
+                <p style="font-size: 0.85rem; color: var(--slate-600); margin: 0;">
+                    {{ HOSPITAL_ADDRESS }} | Tel: {{ HOSPITAL_PHONE }} | Email: {{ HOSPITAL_EMAIL }}
+                </p>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.8rem; font-weight: 700; color: var(--slate-500);">CONFIDENTIAL MEDICAL RECORD</div>
+                <div style="font-size: 1.25rem; font-weight: 800; font-family: var(--font-mono); color: var(--slate-900);">{{ patient.mrn }}</div>
+                <div style="font-size: 0.8rem; color: var(--slate-500);">Generated: {% now "F d, Y - H:i" %}</div>
+            </div>
+        </div>
+
+        <!-- Patient Demographics Summary -->
+        <div class="section-header">Patient Demographics</div>
+        <table class="custom-table" style="margin-bottom: 1.5rem;">
+            <tr>
+                <th>Full Name:</th>
+                <td><strong>{{ patient.full_name }}</strong></td>
+                <th>Gender / Age:</th>
+                <td>{{ patient.get_gender_display }} / {{ patient.age }} Years (DOB: {{ patient.date_of_birth|date:"M d, Y" }})</td>
+            </tr>
+            <tr>
+                <th>Blood Group:</th>
+                <td><strong style="color: var(--primary-700);">{{ patient.get_blood_group_display }}</strong></td>
+                <th>Contact Phone:</th>
+                <td>{{ patient.phone }}</td>
+            </tr>
+            <tr>
+                <th>National ID:</th>
+                <td>{{ patient.national_id|default:'N/A' }}</td>
+                <th>Emergency Contact:</th>
+                <td>{{ patient.emergency_contact_name }} ({{ patient.emergency_contact_phone }})</td>
+            </tr>
+            <tr>
+                <th>Known Allergies:</th>
+                <td colspan="3"><strong style="color: var(--danger);">{{ patient.known_allergies|default:'None Reported' }}</strong></td>
+            </tr>
+            <tr>
+                <th>Chronic Conditions:</th>
+                <td colspan="3">{{ patient.chronic_conditions|default:'None Recorded' }}</td>
+            </tr>
+        </table>
+
+        <!-- Recent Consultations -->
+        <div class="section-header">Recent Clinical Consultations</div>
+        <table class="custom-table" style="margin-bottom: 1.5rem;">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Doctor</th>
+                    <th>Diagnosis</th>
+                    <th>Treatment Plan</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for opd in patient.opd_consultations.all|slice:":5" %}
+                <tr>
+                    <td>{{ opd.consultation_date|date:"M d, Y" }}</td>
+                    <td>{{ opd.doctor.full_name }}</td>
+                    <td><strong>{{ opd.diagnosis_primary }}</strong></td>
+                    <td>{{ opd.treatment_plan|truncatechars:80 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="text-align: center; color: var(--slate-400);">No consultation notes available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Signature Section -->
+        <div style="display: flex; justify-content: space-between; margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--slate-300);">
+            <div style="text-align: center; width: 200px;">
+                <div style="border-top: 1px solid var(--slate-800); margin-top: 3rem; padding-top: 0.35rem; font-size: 0.85rem; font-weight: 700;">
+                    Attending Physician Signature
+                </div>
+            </div>
+            <div style="text-align: center; width: 200px;">
+                <div style="border-top: 1px solid var(--slate-800); margin-top: 3rem; padding-top: 0.35rem; font-size: 0.85rem; font-weight: 700;">
+                    Medical Records Officer
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

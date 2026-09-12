@@ -1,0 +1,79 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Admit Inpatient{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Inpatient (IPD) Admission</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'clinical:admission_list' %}">Admissions</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>New Admission</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-hospital-fill text-primary"></i> Patient Admission & Bed Allocation</div>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Patient *</label>
+                        {{ form.patient }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Attending Doctor *</label>
+                        {{ form.doctor }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Allocate Bed *</label>
+                        {{ form.bed }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Admission Type</label>
+                        {{ form.admission_type }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Reason for Admission *</label>
+                {{ form.reason_for_admission }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Provisional Clinical Diagnosis</label>
+                {{ form.provisional_diagnosis }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Admission Notes / Special Care Instructions</label>
+                {{ form.daily_rounds_notes }}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <a href="{% url 'clinical:admission_list' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2-circle"></i> Confirm Hospital Admission</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

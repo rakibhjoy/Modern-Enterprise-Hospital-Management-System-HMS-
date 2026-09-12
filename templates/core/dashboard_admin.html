@@ -1,0 +1,298 @@
+{% extends 'layouts/base.html' %}
+{% load humanize %}
+
+{% block title %}Hospital Operations Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Executive Hospital Operations</h1>
+        <div class="breadcrumb-nav">
+            <span>Clinical Operations</span>
+            <span class="breadcrumb-separator">/</span>
+            <span>Live Command Center</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <span class="badge badge-success" style="padding: 0.5rem 0.85rem; font-size: 0.82rem;">
+            <i class="bi bi-circle-fill" style="font-size: 0.55rem;"></i> System Live & Operational
+        </span>
+    </div>
+</div>
+
+<!-- Key Performance Indicators (KPIs) -->
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Total Active Patients</div>
+            <div class="kpi-value">{{ total_patients|intcomma }}</div>
+            <div class="kpi-trend trend-up">
+                <i class="bi bi-arrow-up-right"></i> +8.4% this month
+            </div>
+        </div>
+        <div class="kpi-icon-box icon-blue">
+            <i class="bi bi-people-fill"></i>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Today's Appointments</div>
+            <div class="kpi-value">{{ today_appointments }}</div>
+            <div class="kpi-trend trend-neutral">
+                <i class="bi bi-calendar-event"></i> Active clinic day
+            </div>
+        </div>
+        <div class="kpi-icon-box icon-indigo">
+            <i class="bi bi-calendar2-check-fill"></i>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Bed Occupancy Rate</div>
+            <div class="kpi-value">{{ bed_occupancy_rate }}%</div>
+            <div class="kpi-trend {% if bed_occupancy_rate > 85 %}trend-down{% else %}trend-up{% endif %}">
+                <span>{{ occupied_beds }} / {{ total_beds }} Beds Occupied</span>
+            </div>
+        </div>
+        <div class="kpi-icon-box icon-rose">
+            <i class="bi bi-hospital-fill"></i>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-title">Today's Collections</div>
+            <div class="kpi-value">${{ today_revenue|floatformat:2|intcomma }}</div>
+            <div class="kpi-trend trend-up">
+                <i class="bi bi-cash-stack"></i> ${{ monthly_revenue|floatformat:0|intcomma }} this month
+            </div>
+        </div>
+        <div class="kpi-icon-box icon-emerald">
+            <i class="bi bi-credit-card-2-front-fill"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive Charts Row -->
+<div class="form-row" style="margin-bottom: 1.5rem;">
+    <!-- Weekly Patient & Revenue Trend -->
+    <div class="form-col" style="flex: 2; min-width: 320px;">
+        <div class="card" style="height: 100%; margin-bottom: 0;">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-graph-up-arrow text-primary"></i> Patient Admissions & Revenue Trend</div>
+            </div>
+            <div class="card-body">
+                <canvas id="clinicalTrendChart" height="110"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bed Occupancy Doughnut -->
+    <div class="form-col" style="flex: 1; min-width: 260px;">
+        <div class="card" style="height: 100%; margin-bottom: 0;">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-pie-chart-fill text-indigo"></i> Bed Utilization</div>
+            </div>
+            <div class="card-body" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <div style="width: 100%; max-width: 220px;">
+                    <canvas id="bedStatusChart"></canvas>
+                </div>
+                <div style="margin-top: 1rem; display: flex; gap: 1.25rem; font-size: 0.8rem;">
+                    <div><span style="display: inline-block; width: 10px; height: 10px; background: #ef4444; border-radius: 2px;"></span> Occupied ({{ occupied_beds }})</div>
+                    <div><span style="display: inline-block; width: 10px; height: 10px; background: #10b981; border-radius: 2px;"></span> Available ({{ available_beds }})</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Operations & Clinical Feeds -->
+<div class="form-row">
+    <!-- Recent Appointments -->
+    <div class="form-col" style="flex: 1.2;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-clock-history text-primary"></i> Recent Appointments</div>
+                <a href="{% url 'appointments:appointment_list' %}" class="btn btn-sm btn-secondary">View All</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Token / No</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for apt in recent_appointments %}
+                            <tr>
+                                <td>
+                                    <span class="badge badge-primary">#{{ apt.token_number }}</span>
+                                    <div style="font-size: 0.75rem; color: var(--slate-500);">{{ apt.appointment_time|time:"H:i" }}</div>
+                                </td>
+                                <td>
+                                    <a href="{% url 'patients:patient_detail' apt.patient.mrn %}" style="font-weight: 700;">{{ apt.patient.full_name }}</a>
+                                    <div style="font-size: 0.75rem; color: var(--slate-500);">{{ apt.patient.mrn }}</div>
+                                </td>
+                                <td>{{ apt.doctor.full_name }}</td>
+                                <td><span class="badge {{ apt.status_badge }}">{{ apt.get_status_display }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" style="text-align: center; color: var(--slate-400);">No appointments scheduled</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Emergency & Inpatient Admissions -->
+    <div class="form-col" style="flex: 1;">
+        <!-- Emergency Triage Cases -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-shield-fill-exclamation text-danger"></i> Active Emergency Cases</div>
+                <a href="{% url 'clinical:emergency_list' %}" class="btn btn-sm btn-secondary">ER Board</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Triage</th>
+                            <th>Patient</th>
+                            <th>Complaint</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for er in recent_emergency %}
+                        <tr>
+                            <td>
+                                <span class="triage-badge {{ er.badge_class }}" style="font-size: 0.7rem; padding: 0.2rem 0.5rem;">
+                                    {{ er.triage_level }}
+                                </span>
+                            </td>
+                            <td>
+                                <strong style="font-size: 0.85rem;">{{ er.patient.full_name }}</strong>
+                                <div style="font-size: 0.72rem; color: var(--slate-500);">{{ er.arrival_time|timesince }} ago</div>
+                            </td>
+                            <td style="font-size: 0.82rem;">{{ er.chief_complaint|truncatechars:35 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" style="text-align: center; color: var(--slate-400); padding: 1rem;">No active emergency cases</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Low Stock / Expiry Alerts -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="bi bi-exclamation-triangle-fill text-warning"></i> Inventory Alerts</div>
+                <a href="{% url 'pharmacy:medicine_list' %}" class="btn btn-sm btn-secondary">Pharmacy</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Stock</th>
+                            <th>Expiry</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for med in low_stock_medicines %}
+                        <tr>
+                            <td>
+                                <strong>{{ med.name }}</strong>
+                                <div style="font-size: 0.72rem; color: var(--slate-500);">{{ med.generic_name }}</div>
+                            </td>
+                            <td><span class="badge badge-warning">{{ med.stock_quantity }} units</span></td>
+                            <td style="font-size: 0.8rem;">{{ med.expiry_date|date:"M Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" style="text-align: center; color: var(--slate-400); padding: 1rem;">All pharmaceutical stocks optimal</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 1. Clinical Trend Chart (Chart.js)
+    const ctxTrend = document.getElementById('clinicalTrendChart');
+    if (ctxTrend) {
+        new Chart(ctxTrend, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [
+                    {
+                        label: 'Patient Consultations',
+                        data: [42, 58, 65, 78, 85, 45, 38],
+                        borderColor: '#0ea5e9',
+                        backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        fill: true,
+                    },
+                    {
+                        label: 'Hospital Admissions',
+                        data: [12, 18, 15, 22, 28, 14, 10],
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.05)',
+                        borderWidth: 2,
+                        tension: 0.35,
+                        fill: true,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    // 2. Bed Status Doughnut Chart
+    const ctxBed = document.getElementById('bedStatusChart');
+    if (ctxBed) {
+        new Chart(ctxBed, {
+            type: 'doughnut',
+            data: {
+                labels: ['Occupied', 'Available'],
+                datasets: [{
+                    data: [{{ occupied_beds|default:5 }}, {{ available_beds|default:15 }}],
+                    backgroundColor: ['#ef4444', '#10b981'],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '72%',
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

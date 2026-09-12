@@ -1,0 +1,74 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Rapid Emergency Intake{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Rapid Emergency Triage Intake</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'clinical:emergency_list' %}">Emergency</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Intake</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto; border-top: 4px solid var(--danger);">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-shield-fill-exclamation text-danger"></i> Emergency Triage Registration</div>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Patient *</label>
+                        {{ form.patient }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Triage Urgency Level *</label>
+                        {{ form.triage_level }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Chief Complaint & Mechanism of Injury *</label>
+                {{ form.chief_complaint }}
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Rapid Vitals Summary</label>
+                        {{ form.rapid_vitals_summary }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Assigned Emergency Physician</label>
+                        {{ form.assigned_doctor }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Immediate Initial Interventions (O2, IV Access, Medications)</label>
+                {{ form.initial_intervention }}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <a href="{% url 'clinical:emergency_list' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                <button type="submit" class="btn btn-danger btn-lg"><i class="bi bi-shield-check"></i> Register Emergency Intake</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

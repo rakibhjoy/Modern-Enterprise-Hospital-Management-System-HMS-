@@ -1,0 +1,81 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Leave Applications{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Staff Leave Applications</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a> <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'staff:staff_list' %}">Staff</a> <span class="breadcrumb-separator">/</span>
+            <span>Leave Requests</span>
+        </div>
+    </div>
+</div>
+
+<div class="form-row">
+    <div class="form-col" style="flex: 2;">
+        <div class="card">
+            <div class="card-body" style="padding:0;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Leave Type</th>
+                            <th>Duration</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th style="text-align:right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for lr in leave_requests %}
+                        <tr>
+                            <td><strong>{{ lr.staff.user.get_full_name }}</strong><div style="font-size:0.72rem; color:var(--slate-500);">{{ lr.staff.employee_id }}</div></td>
+                            <td><span class="badge badge-secondary">{{ lr.get_leave_type_display }}</span></td>
+                            <td><strong>{{ lr.start_date|date:"M d" }}</strong> – {{ lr.end_date|date:"M d, Y" }}</td>
+                            <td>{{ lr.reason|truncatechars:60 }}</td>
+                            <td>
+                                {% if lr.status == 'APPROVED' %}<span class="badge badge-success">Approved</span>
+                                {% elif lr.status == 'REJECTED' %}<span class="badge badge-danger">Rejected</span>
+                                {% else %}<span class="badge badge-warning">Pending Review</span>{% endif %}
+                            </td>
+                            <td style="text-align:right;">
+                                {% if lr.status == 'PENDING' %}
+                                <div style="display:flex; gap:0.35rem; justify-content:flex-end;">
+                                    <a href="{% url 'staff:leave_action' lr.id 'approve' %}" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i></a>
+                                    <a href="{% url 'staff:leave_action' lr.id 'reject' %}" class="btn btn-sm btn-danger"><i class="bi bi-x-lg"></i></a>
+                                </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" style="text-align:center; color:var(--slate-400); padding:2.5rem;">No leave requests filed.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-col" style="max-width: 360px;">
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="bi bi-calendar-plus text-primary"></i> Apply for Leave</div></div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-group"><label class="form-label">Staff Member</label>{{ form.staff }}</div>
+                    <div class="form-group"><label class="form-label">Leave Type</label>{{ form.leave_type }}</div>
+                    <div class="form-row">
+                        <div class="form-col"><div class="form-group"><label class="form-label">From</label>{{ form.start_date }}</div></div>
+                        <div class="form-col"><div class="form-group"><label class="form-label">To</label>{{ form.end_date }}</div></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">Reason</label>{{ form.reason }}</div>
+                    <button type="submit" class="btn btn-primary" style="width:100%"><i class="bi bi-send"></i> Submit Application</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

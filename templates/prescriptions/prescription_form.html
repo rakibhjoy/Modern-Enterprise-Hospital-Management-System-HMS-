@@ -1,0 +1,197 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Issue Clinical Prescription (Rx){% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Issue Clinical Prescription (Rx)</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'prescriptions:prescription_list' %}">Prescriptions</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>New Rx</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 950px; margin: 0 auto;">
+    <div class="card-header">
+        <div class="card-title"><i class="bi bi-file-medical-fill text-primary"></i> Prescription Information</div>
+    </div>
+    <div class="card-body">
+        <form method="POST" id="prescriptionForm">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Patient *</label>
+                        {{ form.patient }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Prescribing Doctor *</label>
+                        {{ form.doctor }}
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Date *</label>
+                        {{ form.prescription_date }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Clinical Diagnosis</label>
+                {{ form.diagnosis }}
+            </div>
+
+            <!-- Dynamic Medication Rows -->
+            <div style="margin-top: 1.75rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--slate-900);">
+                    <i class="bi bi-capsule text-indigo"></i> Prescribed Medications
+                </h3>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="addMedRowBtn">
+                    <i class="bi bi-plus-circle"></i> Add Medication Row
+                </button>
+            </div>
+
+            <div id="medicationRowsContainer">
+                <!-- Initial Medication Row -->
+                <div class="med-row card" style="background: var(--slate-50); border: 1px solid var(--border-color); padding: 1rem; margin-bottom: 0.85rem;">
+                    <div class="form-row" style="margin-bottom: 0.5rem;">
+                        <div class="form-col" style="flex: 2;">
+                            <label class="form-label">Medicine Name *</label>
+                            <input type="text" name="med_name[]" class="form-control" placeholder="e.g. Amoxicillin 500mg" required list="medList">
+                        </div>
+                        <div class="form-col">
+                            <label class="form-label">Dosage</label>
+                            <input type="text" name="med_dosage[]" class="form-control" placeholder="e.g. 1 Tablet" value="1 Tablet">
+                        </div>
+                        <div class="form-col">
+                            <label class="form-label">Frequency</label>
+                            <input type="text" name="med_freq[]" class="form-control" placeholder="e.g. 1-0-1 (Twice daily)" value="1-0-1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label class="form-label">Duration</label>
+                            <input type="text" name="med_duration[]" class="form-control" placeholder="e.g. 5 Days" value="5 Days">
+                        </div>
+                        <div class="form-col">
+                            <label class="form-label">Route</label>
+                            <select name="med_route[]" class="form-select">
+                                <option value="ORAL">Oral</option>
+                                <option value="IV">IV</option>
+                                <option value="IM">IM</option>
+                                <option value="TOPICAL">Topical</option>
+                                <option value="INHALATION">Inhalation</option>
+                                <option value="EYE_DROPS">Eye Drops</option>
+                            </select>
+                        </div>
+                        <div class="form-col">
+                            <label class="form-label">Food Timing</label>
+                            <select name="med_food[]" class="form-select">
+                                <option value="AFTER_MEAL">After Food</option>
+                                <option value="BEFORE_MEAL">Before Food</option>
+                                <option value="WITH_MEAL">With Food</option>
+                                <option value="EMPTY_STOMACH">Empty Stomach</option>
+                            </select>
+                        </div>
+                        <div class="form-col" style="max-width: 90px;">
+                            <label class="form-label">Qty</label>
+                            <input type="number" name="med_qty[]" class="form-control" value="10">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Datalist for autocomplete -->
+            <datalist id="medList">
+                {% for m in available_medicines %}
+                <option value="{{ m.name }} ({{ m.strength }})">
+                {% endfor %}
+            </datalist>
+
+            <div class="form-group" style="margin-top: 1.5rem;">
+                <label class="form-label">General Medical Advice & Dietary Instructions</label>
+                {{ form.general_advice }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Follow-up Instructions</label>
+                {{ form.follow_up_advice }}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <a href="{% url 'prescriptions:prescription_list' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-file-earmark-check-fill"></i> Save & Generate Prescription</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('addMedRowBtn').addEventListener('click', function() {
+    const container = document.getElementById('medicationRowsContainer');
+    const newRow = document.createElement('div');
+    newRow.className = 'med-row card';
+    newRow.style.cssText = 'background: var(--slate-50); border: 1px solid var(--border-color); padding: 1rem; margin-bottom: 0.85rem;';
+    newRow.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <strong style="font-size: 0.85rem; color: var(--slate-700);">Medication Item</strong>
+            <button type="button" class="btn btn-sm btn-danger" onclick="this.closest('.med-row').remove();" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">Remove</button>
+        </div>
+        <div class="form-row" style="margin-bottom: 0.5rem;">
+            <div class="form-col" style="flex: 2;">
+                <label class="form-label">Medicine Name *</label>
+                <input type="text" name="med_name[]" class="form-control" placeholder="e.g. Paracetamol 650mg" required list="medList">
+            </div>
+            <div class="form-col">
+                <label class="form-label">Dosage</label>
+                <input type="text" name="med_dosage[]" class="form-control" value="1 Tablet">
+            </div>
+            <div class="form-col">
+                <label class="form-label">Frequency</label>
+                <input type="text" name="med_freq[]" class="form-control" value="1-0-1">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-col">
+                <label class="form-label">Duration</label>
+                <input type="text" name="med_duration[]" class="form-control" value="5 Days">
+            </div>
+            <div class="form-col">
+                <label class="form-label">Route</label>
+                <select name="med_route[]" class="form-select">
+                    <option value="ORAL">Oral</option>
+                    <option value="IV">IV</option>
+                    <option value="IM">IM</option>
+                    <option value="TOPICAL">Topical</option>
+                    <option value="INHALATION">Inhalation</option>
+                    <option value="EYE_DROPS">Eye Drops</option>
+                </select>
+            </div>
+            <div class="form-col">
+                <label class="form-label">Food Timing</label>
+                <select name="med_food[]" class="form-select">
+                    <option value="AFTER_MEAL">After Food</option>
+                    <option value="BEFORE_MEAL">Before Food</option>
+                    <option value="WITH_MEAL">With Food</option>
+                    <option value="EMPTY_STOMACH">Empty Stomach</option>
+                </select>
+            </div>
+            <div class="form-col" style="max-width: 90px;">
+                <label class="form-label">Qty</label>
+                <input type="number" name="med_qty[]" class="form-control" value="10">
+            </div>
+        </div>
+    `;
+    container.appendChild(newRow);
+});
+</script>
+{% endblock %}

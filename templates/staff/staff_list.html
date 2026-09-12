@@ -1,0 +1,90 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Hospital Staff & HR Directory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-wrap">
+        <h1>Hospital Staff & HR Directory</h1>
+        <div class="breadcrumb-nav">
+            <a href="{% url 'core:dashboard' %}">Dashboard</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Staff</span>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'staff:attendance' %}" class="btn btn-secondary">
+            <i class="bi bi-clock-history"></i> Attendance Sheet
+        </a>
+        <a href="{% url 'staff:leave_requests' %}" class="btn btn-secondary">
+            <i class="bi bi-calendar-event"></i> Leave Applications
+        </a>
+        <a href="{% url 'accounts:user_create' %}" class="btn btn-primary">
+            <i class="bi bi-person-plus-fill"></i> Onboard Staff
+        </a>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 1.25rem;">
+    <div class="card-body" style="padding: 1rem 1.25rem;">
+        <form method="GET" style="display: flex; gap: 1rem; align-items: center;">
+            <div style="flex: 1;">
+                <input type="text" name="q" class="form-control" placeholder="Search by employee ID, name, designation..." value="{{ search_query }}">
+            </div>
+            <button type="submit" class="btn btn-secondary"><i class="bi bi-search"></i> Search</button>
+            {% if search_query %}
+            <a href="{% url 'staff:staff_list' %}" class="btn btn-secondary" style="padding: 0.6rem 0.8rem;"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Staff Member</th>
+                        <th>Designation</th>
+                        <th>Department</th>
+                        <th>Employment Type</th>
+                        <th>Date of Joining</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for st in page_obj %}
+                    <tr>
+                        <td><code>{{ st.employee_id }}</code></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.65rem;">
+                                <img src="{{ st.user.avatar_url }}" alt="{{ st.user.get_full_name }}" style="width: 34px; height: 34px; border-radius: var(--radius-full); object-fit: cover;">
+                                <div>
+                                    <div style="font-weight: 700; color: var(--slate-900);">{{ st.user.get_full_name|default:st.user.username }}</div>
+                                    <div style="font-size: 0.72rem; color: var(--slate-500);">{{ st.user.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>{{ st.designation.title|default:'Staff' }}</strong></td>
+                        <td>{{ st.department.name|default:'Operations' }}</td>
+                        <td><span class="badge badge-secondary">{{ st.get_employment_type_display }}</span></td>
+                        <td>{{ st.date_of_joining|date:"M d, Y" }}</td>
+                        <td>
+                            {% if st.status == 'ACTIVE' %}
+                            <span class="badge badge-success">Active Duty</span>
+                            {% else %}
+                            <span class="badge badge-warning">{{ st.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" style="text-align: center; color: var(--slate-400); padding: 3rem;">No staff records found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
