@@ -1,8 +1,11 @@
+from django.conf import settings
+from django.http.request import split_domain_port
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
+from .demo_accounts import DEMO_ACCOUNTS
 from .models import User, UserActivity
 from .forms import LoginForm, PatientRegistrationForm, UserProfileForm, StaffUserCreationForm
 from .decorators import admin_required
@@ -58,7 +61,25 @@ def login_view(request):
     else:
         form = LoginForm()
 
-    return render(request, 'accounts/login.html', {'form': form})
+    demo_accounts = []
+    loopback_addresses = ('127.0.0.1', '::1')
+    if (
+        settings.DEBUG
+        and request.META.get('REMOTE_ADDR') in loopback_addresses
+        and split_domain_port(request.get_host())[0] in ('localhost', '127.0.0.1', '[::1]')
+    ):
+        active_accounts = set(
+            User.objects.filter(
+                username__in=[account.username for account in DEMO_ACCOUNTS],
+                is_active=True,
+            ).values_list('username', 'email', 'role')
+        )
+        demo_accounts = [
+            account for account in DEMO_ACCOUNTS
+            if (account.username, account.email, account.role) in active_accounts
+        ]
+
+    return render(request, 'accounts/login.html', {'form': form, 'demo_accounts': demo_accounts})
 
 
 def logout_view(request):

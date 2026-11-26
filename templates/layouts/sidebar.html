@@ -132,7 +132,7 @@
             {% endif %}
 
             {% if user.is_hospital_admin or user.is_accountant %}
-            <a href="{% url 'reports:overview' %}" class="nav-link {% if 'reports' in request.path %}active{% endif %}">
+            <a href="{% url 'reports:report_overview' %}" class="nav-link {% if 'reports' in request.path %}active{% endif %}">
                 <i class="bi bi-bar-chart-line-fill"></i>
                 <span>Reports & Analytics</span>
             </a>

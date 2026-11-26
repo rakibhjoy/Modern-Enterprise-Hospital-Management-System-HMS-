@@ -152,31 +152,32 @@
                 </div>
             </form>
 
-            <!-- Quick Demo Role Switcher -->
-            <div style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
-                <div style="font-size: 0.78rem; font-weight: 700; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.4rem;">
-                    <i class="bi bi-lightning-charge-fill text-warning"></i> Demo Quick Login Credentials
+            {% if demo_accounts %}
+                <div style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+                    <div style="font-size: 0.78rem; font-weight: 700; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.05em;">
+                        Demo quick sign-in
+                    </div>
+                    <div class="demo-roles-grid">
+                        {% for account in demo_accounts %}
+                            <button type="button" class="demo-role-btn"
+                                    data-username="{{ account.username }}"
+                                    data-password="{{ account.password }}">{{ account.label }}</button>
+                        {% endfor %}
+                    </div>
                 </div>
-                <div class="demo-roles-grid">
-                    <button type="button" class="demo-role-btn" onclick="fillDemo('admin', 'admin123')">👑 Super Admin</button>
-                    <button type="button" class="demo-role-btn" onclick="fillDemo('dr.sarah', 'doctor123')">🩺 Cardiologist</button>
-                    <button type="button" class="demo-role-btn" onclick="fillDemo('dr.james', 'doctor123')">🧠 Neurologist</button>
-                    <button type="button" class="demo-role-btn" onclick="fillDemo('nurse.clara', 'nurse123')">💉 Ward Nurse</button>
-                    <button type="button" class="demo-role-btn" onclick="fillDemo('reception', 'reception123')">📋 Receptionist</button>
-                    <button type="button" class="demo-role-btn" onclick="fillDemo('pharmacist', 'pharm123')">💊 Pharmacist</button>
-                    <button type="button" class="demo-role-btn" onclick="fillDemo('labtech', 'lab123')">🔬 Lab Tech</button>
-                    <button type="button" class="demo-role-btn" onclick="fillDemo('accountant', 'account123')">💳 Accountant</button>
-                    <button type="button" class="demo-role-btn" onclick="fillDemo('patient.john', 'patient123')">🧑 Patient Portal</button>
-                </div>
-            </div>
+            {% endif %}
         </div>
     </div>
 
-    <script>
-        function fillDemo(username, password) {
-            document.getElementById('id_username').value = username;
-            document.getElementById('id_password').value = password;
-        }
-    </script>
+    {% if demo_accounts %}
+        <script>
+            document.querySelectorAll('.demo-role-btn').forEach((button) => {
+                button.addEventListener('click', () => {
+                    document.getElementById('id_username').value = button.dataset.username;
+                    document.getElementById('id_password').value = button.dataset.password;
+                });
+            });
+        </script>
+    {% endif %}
 </body>
 </html>

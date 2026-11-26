@@ -5,7 +5,7 @@ Usage:
     python manage.py seed_hospital_data
     python manage.py seed_hospital_data --clear  (wipes existing seed data first)
 
-Creates realistic demo accounts for all 12 RBAC roles, departments, wards,
+Creates demo staff and patient accounts, departments, wards,
 beds, doctors, patients, appointments, OPD notes, vitals, prescriptions,
 medicines, lab tests, and invoices.
 """
@@ -18,6 +18,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from core.models import Hospital, AuditLog
+from accounts.demo_accounts import DEMO_ACCOUNTS
 from accounts.models import User
 from departments.models import Department, Ward, Bed, Room
 from doctors.models import DoctorProfile, DoctorSchedule
@@ -52,6 +53,7 @@ class Command(BaseCommand):
         with transaction.atomic():
             self._seed_hospital()
             self._seed_users()
+            self._seed_demo_patient()
             self._seed_departments()
             self._seed_wards_beds()
             self._seed_doctors()
@@ -112,44 +114,48 @@ class Command(BaseCommand):
         self.out(f'  [Hospital] {msg}: {hospital.name}')
 
     def _seed_users(self):
-        """Create one demo account for each of the 12 RBAC roles."""
-        self.out('\n  [Users] Creating user accounts (12 roles):')
-
-        users_data = [
-            ('superadmin', 'super@carepoint.hospital', 'Admin123!', User.Role.SUPER_ADMIN, 'Super', 'Administrator', True),
-            ('admin', 'admin@carepoint.hospital', 'Admin123!', User.Role.HOSPITAL_ADMIN, 'Hospital', 'Admin', False),
-            ('doctor.smith', 'smith@carepoint.hospital', 'Doctor123!', User.Role.DOCTOR, 'Dr. James', 'Smith', False),
-            ('doctor.patel', 'patel@carepoint.hospital', 'Doctor123!', User.Role.DOCTOR, 'Dr. Priya', 'Patel', False),
-            ('doctor.williams', 'williams@carepoint.hospital', 'Doctor123!', User.Role.DOCTOR, 'Dr. Sarah', 'Williams', False),
-            ('nurse.johnson', 'nurse@carepoint.hospital', 'Nurse123!', User.Role.NURSE, 'Emily', 'Johnson', False),
-            ('reception.lee', 'reception@carepoint.hospital', 'Recept123!', User.Role.RECEPTIONIST, 'Michael', 'Lee', False),
-            ('pharmacist.brown', 'pharmacy@carepoint.hospital', 'Pharma123!', User.Role.PHARMACIST, 'David', 'Brown', False),
-            ('labtech.davis', 'lab@carepoint.hospital', 'Lab123!', User.Role.LAB_TECH, 'Lisa', 'Davis', False),
-            ('radiologist.chen', 'radiology@carepoint.hospital', 'Radio123!', User.Role.RADIOLOGIST, 'Robert', 'Chen', False),
-            ('accountant.taylor', 'finance@carepoint.hospital', 'Finance123!', User.Role.ACCOUNTANT, 'Jennifer', 'Taylor', False),
-            ('hr.martin', 'hr@carepoint.hospital', 'HR123!', User.Role.HR_STAFF, 'Andrew', 'Martin', False),
-        ]
+        """Create the demo accounts and assign passwords to new users."""
+        self.out('\n  [Users] Creating demo accounts:')
 
         self.users = {}
-        for username, email, password, role, first, last, is_super in users_data:
+        for account in DEMO_ACCOUNTS:
             user, created = User.objects.get_or_create(
-                username=username,
+                username=account.username,
                 defaults={
-                    'email': email,
-                    'first_name': first,
-                    'last_name': last,
-                    'role': role,
-                    'is_superuser': is_super,
-                    'is_staff': is_super or role in [User.Role.HOSPITAL_ADMIN, User.Role.SUPER_ADMIN],
+                    'email': account.email,
+                    'first_name': account.first_name,
+                    'last_name': account.last_name,
+                    'role': account.role,
+                    'is_superuser': account.is_superuser,
+                    'is_staff': account.role in (User.Role.HOSPITAL_ADMIN, User.Role.SUPER_ADMIN),
                     'is_active': True,
                     'hospital': self.hospital,
-                }
+                },
             )
             if created:
-                user.set_password(password)
-                user.save()
-            self.users[role] = user
-            self.out(f'    OK  {role}: {username} / {password}')
+                user.set_password(account.password)
+                user.save(update_fields=['password'])
+            self.users[account.role] = user
+            self.out(f'    OK  {account.label}: {account.username}')
+
+    def _seed_demo_patient(self):
+        """Link a dedicated patient profile to the demo portal account."""
+        user = self.users[User.Role.PATIENT]
+        account = next(account for account in DEMO_ACCOUNTS if account.role == User.Role.PATIENT)
+        if user.role != account.role or user.email != account.email:
+            return
+        Patient.objects.get_or_create(
+            user=user,
+            defaults={
+                'hospital': self.hospital,
+                'first_name': user.first_name,
+                'last_name': user.last_name,
+                'email': user.email,
+                'gender': 'M',
+                'date_of_birth': datetime.date(1985, 3, 15),
+                'phone': '+1-555-0123',
+            },
+        )
 
     def _seed_departments(self):
         """Create 10 clinical specialty departments."""
@@ -754,20 +760,7 @@ class Command(BaseCommand):
         self.out('\n' + '-' * 65)
         self.stdout.write(self.style.SUCCESS('  DEMO LOGIN CREDENTIALS'))
         self.out('-' * 65)
-        credentials = [
-            ('Super Admin', 'superadmin', 'Admin123!'),
-            ('Hospital Admin', 'admin', 'Admin123!'),
-            ('Doctor (Cardiologist)', 'doctor.smith', 'Doctor123!'),
-            ('Doctor (Pediatrician)', 'doctor.patel', 'Doctor123!'),
-            ('Nurse', 'nurse.johnson', 'Nurse123!'),
-            ('Receptionist', 'reception.lee', 'Recept123!'),
-            ('Pharmacist', 'pharmacist.brown', 'Pharma123!'),
-            ('Lab Technician', 'labtech.davis', 'Lab123!'),
-            ('Radiologist', 'radiologist.chen', 'Radio123!'),
-            ('Accountant', 'accountant.taylor', 'Finance123!'),
-            ('HR Staff', 'hr.martin', 'HR123!'),
-        ]
-        for role, username, password in credentials:
-            self.out(f'  {role:<30} {username:<25} {password}')
+        for account in DEMO_ACCOUNTS:
+            self.out(f'  {account.label:<30} {account.username:<25} {account.password}')
         self.out('-' * 65)
         self.stdout.write(self.style.SUCCESS('  Server: http://127.0.0.1:8000/\n'))
